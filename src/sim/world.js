@@ -7,11 +7,12 @@ const TAU = Math.PI * 2, wrap = (a) => { a = (a + Math.PI) % TAU; return a < 0 ?
 export const foeHp = (lv) => 19 * Math.pow(1 + lv * 0.3, 1.5), foeAtk = (lv) => 11.5 * Math.pow(1 + lv * 0.3, 1.12), foeXp = (lv) => 1.8 + lv * 1.2;
 const CELL = 1.6;
 
+export const SEED = 100000; // 처음 쥐여 주는 엽전
 export class Game { // 이어지는 상태 (저장 대상)
-  constructor(seed = Date.now() % 1e9) { this.rng = mulberry(seed); this.hero = new Hero(); this.bowl = new Bowl(); this.quest = 0; this.count = 0; this.allies = []; this.fates = {}; this.beaten = {}; this.time = 0; }
+  constructor(seed = Date.now() % 1e9) { this.rng = mulberry(seed); this.hero = new Hero(); this.hero.gold = SEED; this.bowl = new Bowl(); this.quest = 0; this.count = 0; this.allies = []; this.fates = {}; this.beaten = {}; this.time = 0; }
   get q() { return QUESTS[this.quest]; }
-  save() { return JSON.stringify({ v: 1, hero: this.hero.save(), quest: this.quest, count: this.count, allies: this.allies, fates: this.fates, beaten: this.beaten, known: [...this.bowl.known], time: Math.round(this.time) }); }
-  static load(s) { const d = JSON.parse(s), g = new Game(); if (d.v !== 1) return null; g.hero = Hero.load(d.hero); for (const k of ['quest', 'count', 'allies', 'fates', 'beaten', 'time']) g[k] = d[k]; g.bowl.known = new Set(d.known); return g; }
+  save() { return JSON.stringify({ v: 1, seed: SEED, hero: this.hero.save(), quest: this.quest, count: this.count, allies: this.allies, fates: this.fates, beaten: this.beaten, known: [...this.bowl.known], time: Math.round(this.time) }); }
+  static load(s) { const d = JSON.parse(s), g = new Game(); if (d.v !== 1) return null; g.hero = Hero.load(d.hero); if (!d.seed) g.hero.gold += SEED; for (const k of ['quest', 'count', 'allies', 'fates', 'beaten', 'time']) g[k] = d[k]; g.bowl.known = new Set(d.known); return g; }
   /** 퀘스트 한 단계를 마친다 */
   complete(ev) { const q = this.q; if (q.give) { if (q.give.skill) this.hero.learn(q.give.skill); if (q.give.weapon) { const w = makeItem(1, () => 0, { slot: 'weapon', type: q.give.weapon }); w.q = 0; this.hero.loot(w); } } if (q.ally && !this.allies.includes(q.ally)) this.allies.push(q.ally); const up = this.hero.gain(q.xp); this.hero.gold += Math.round(q.xp * 0.4); this.quest = Math.min(QUESTS.length - 1, this.quest + 1); this.count = 0; ev.push({ k: 'quest', done: q, next: this.q, up }); if (up) ev.push({ k: 'level', up }); }
 }
@@ -152,6 +153,6 @@ export class World {
       const dx = tx - a.x, dz = tz - a.z, d = hyp(dx, dz); if (d > (tg ? 0 : 1.0)) { const s = Math.min(a.d.sp * (d > 8 ? 1.5 : 1), d * 4); a.x += dx / d * s * dt; a.z += dz / d * s * dt; a.yaw += wrap(Math.atan2(dx, dz) - a.yaw) * Math.min(1, dt * 10); a.sp = s; } else a.sp = 0; this.bound(a); } }
   stepDrops(dt) { const P = this.P, h = this.g.hero; for (let i = this.drops.length - 1; i >= 0; i--) { const d = this.drops[i]; d.t += dt; const l = hyp(P.x - d.x, P.z - d.z); if (d.t > 0.5 && l < 6) { d.x += (P.x - d.x) / l * 11 * dt; d.z += (P.z - d.z) / l * 11 * dt; } if (d.t > 0.4 && l < 1.0) { this.drops.splice(i, 1); if (d.kind === 'rice') { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.12); this.emit('rice', {}); } else this.emit('loot', { item: d.item, how: h.loot(d.item) }); } else if (d.t > 60) this.drops.splice(i, 1); } }
   respawn() { const P = this.P, q = this.g.q; for (const c of this.camps) { if (c.alive > 0) continue; const d = hyp(c.x - P.x, c.z - P.z); if (this.t > c.back && (d > 17 || (q.t === 'kill' && this.t > c.back + 6)) && !this.boss) { c.woke = false; this.fill(c); } } }
-  revive() { const h = this.g.hero, P = this.P; P.dead = false; P.st = 'idle'; h.hp = h.maxHp; h.mp = h.maxMp; P.inv = 2; h.gold = Math.floor(h.gold * 0.9); }
+  revive() { const h = this.g.hero, P = this.P; P.dead = false; P.st = 'idle'; h.hp = h.maxHp; h.mp = h.maxMp; P.inv = 2; h.gold -= Math.min(500, Math.ceil(h.gold * 0.1)); }
 }
 export { REALMS, realmOf };
