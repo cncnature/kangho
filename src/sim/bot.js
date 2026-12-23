@@ -16,8 +16,8 @@ export function botInput(w, o = {}) {
 function fight(w, I, n, b, A) { const P = w.P, g = w.g, h = g.hero; if (n > 5 || (b && (b.boss || b.named) && hyp(b.x - P.x, b.z - P.z) < 9)) { const cur = (id) => (id && h.skills[id] && !A.off.includes(id) && !(P.cd[id] > 0)); for (let i = h.slots.length - 1; i >= 0; i--) if (cur(h.slots[i]) && h.mp > 52 - i * 2) { I.skill = i; break; } if (A.pour && g.bowl.full) I.pour = true; if (A.burst && P.gauge >= 100) I.burst = true; } return I; }
 /** 마을에서 하는 살림: 강화와 약 */
 export function chores(g) { const h = g.hero; for (const s in h.gear) for (let i = 0; i < 20 && h.gear[s].up < 8 && upRate(h.gear[s]) >= 0.8; i++) if (!forge(h, h.gear[s], g.rng)) break; while (h.potions < 8 && h.gold > 400) { h.gold -= 12; h.potions++; } }
-export function playThrough(seed, { sect = 'gaebang', dt = 1 / 20, limit = 60 * 60 * 6, start = 0, stop = 999 } = {}) {
-  const g = new Game(seed, sect), log = []; let w = new World(g, 'town'), t = 0, deaths = 0, bad = 0, t0 = 0, peak = 0, fails = 0; const choose = (of) => { if (of) { const o = of[0]; if (o.kind === 'pill') g.hero.drink({ f: { atk: 0.09 } }, g.rng); else w.take(o); } };
+export function playThrough(seed, { sect = 'gaebang', man = false, dt = 1 / 20, limit = 60 * 60 * 6, start = 0, stop = 999 } = {}) {
+  const g = new Game(seed, sect, man), log = []; let w = new World(g, 'town'), t = 0, deaths = 0, bad = 0, t0 = 0, peak = 0, fails = 0; const choose = (of) => { if (of) { const o = of[0]; if (o.kind === 'pill') g.hero.drink({ f: { atk: 0.09 } }, g.rng); else w.take(o); } };
   while (t < limit && !g.done && g.quest < stop) { const q = g.q;
     if (q.t === 'talk') { if (w.id !== 'town') w = new World(g, 'town'); const n = NPCS[q.npc]; w.P.x = n.x; w.P.z = n.z + 2; chores(g); g.complete([]); w.muster(); t += 25; continue; }
     if (w.id !== q.zone) { w = new World(g, q.zone); t += 8; } w.syncQuest(); if (g.q !== q) continue; if (q.t === 'boss' && !w.boss) w.callBoss();

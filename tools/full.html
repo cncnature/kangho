@@ -1,0 +1,7 @@
+<body style="margin:0"><script type="module">
+// 온몸 보기: ?only=a,b&clip=idle
+import * as THREE from 'three'; import { unpack, Anim, Pose, Crowd, geometry } from '/src/gfx/crowd.js';
+const Q = new URLSearchParams(location.search), L = Q.get('only').split(','), W = 240, H = 440, N = 8; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), cv = document.createElement('canvas'); cv.width = N * W; cv.height = Math.ceil(L.length * 2 / N) * H; document.body.append(cv); const x = cv.getContext('2d'); r.setSize(W, H); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; const bin = async (n) => unpack(await (await fetch('/m/' + n + '.bin?' + Date.now())).arrayBuffer()), rigs = {}; let k = 0;
+for (const n of L) { const b = await bin(n), rig = rigs[b.head.rig] ??= new Anim(await bin(b.head.rig)); for (const [a, c0, t] of [[0.3, 'idle', 0.3], [-0.9, Q.get('clip') || 'sliceD', 0.45]]) { const s = new THREE.Scene(); s.background = new THREE.Color(0x6a7a8c); s.add(new THREE.HemisphereLight(0xf2f6ff, 0xa08870, 1.7)); const d = new THREE.DirectionalLight(0xfff0d8, 3); d.position.set(2, 3, 5); s.add(d); const c = new Crowd(geometry(b.a), rig, 1), p = new Pose(rig).play(c0); p.t = t; c.begin(); c.add(0, 0, 0, a, p); c.end(); s.add(c.mesh); const m = new THREE.PerspectiveCamera(24, W / H, 0.1, 20); m.position.set(0, 1.2, 5.2); m.lookAt(0, 1.0, 0); r.render(s, m); x.drawImage(r.domElement, k % N * W, Math.floor(k / N) * H); k++; } }
+window.__ready = 1;
+</script>

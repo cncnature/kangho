@@ -1,5 +1,5 @@
 // 영웅과 신수: 명부, 뽑기, 각성. 뽑기는 게임 안의 엽전으로만 한다.
-import { SECTS } from './sects.js'; import { FOES } from './data.js';
+import { SECTS } from './sects.js'; import { FOES } from './data.js'; import { MEN } from './who.js';
 const A = (s) => ({ cone: { r: 2.8 }, far: { r: 11, ranged: 1 } })[s];
 const kind = { fan: 'far', flute: 'far', whisk: 'far' }, SP = 7.4;
 export const HEROES = {};
@@ -11,6 +11,7 @@ more('saran', '사란', '사막여제', 'saran', 'fire', 0xffc04a, 4, 'sun3', 0,
 /** 다른 문파의 고수와 겨루는 비무. 영웅과 같은 모습이다 */
 const MV = { fan: ['orbs', 'fan', 'beam'], flute: ['orbs', 'beam', 'graves'], whisk: ['orbs', 'graves', 'fan'], gauntlet: ['leap', 'graves', 'fan'] };
 for (const [id, s] of Object.entries(SECTS)) FOES['s_' + id] = { n: `${s.n} ${s.h}`, boss: 1, m: HEROES['s_' + id].m, e: s.e, hp: 330, atk: 2.75, sp: 5.8, r: 2.8, clip: HEROES['s_' + id].clip[0] === 'cast' ? 'spin' : 'slash', s: 1.18, moves: MV[s.w] ?? ['fan', 'leap', 'beam'] };
+for (const [id, m] of Object.entries(MEN)) FOES['m_' + id] = { ...FOES['s_' + id], n: `${SECTS[id].n} ${m.h}`, m: id === 'gaebang' ? 'mhero1' : 'm_' + id };
 export const PETS = {
   baekho: { n: '백호', star: 5, e: 'blade', c: 0xbfe4ff, b: { atk: 0.12, crit: 0.05 }, sk: 'heavy1', d: '서쪽 하늘을 지키는 흰 범' }, cheongryong: { n: '청룡', star: 5, e: 'yin', c: 0x5fe8d8, fly: 1.3, b: { area: 0.12, mpr: 0.3 }, sk: 'cloud3', d: '비를 부르는 푸른 용' }, jujak: { n: '주작', star: 5, e: 'fire', c: 0xff7a3a, fly: 1.4, b: { atk: 0.08, haste: 0.08, burn: 0.12 }, sk: 'sun3', d: '스스로 타올라 되살아나는 새' }, hyeonmu: { n: '현무', star: 5, e: 'fist', c: 0x6fe0b0, b: { hp: 0.18, guard: 0.10 }, sk: 'monk2', s: 0.9, d: '거북 등에 뱀을 업은 북쪽의 신' },
   girin: { n: '기린', star: 4, e: 'fist', c: 0xffd25a, b: { hp: 0.08, gold: 0.3 }, sk: 'lotus2', s: 0.85, d: '어진 이 앞에만 나타난다' }, haetae: { n: '해태', star: 4, e: 'fire', c: 0x5fb8e8, b: { def: 0.25, thorns: 1.2 }, sk: 'seven2', d: '옳고 그름을 뿔로 가린다' }, gumiho: { n: '아기 구미호', star: 4, e: 'fire', c: 0xff9ac0, b: { crit: 0.08, leech: 0.01 }, sk: 'lotus1', d: '꼬리 아홉, 겁도 아홉' }, samjoko: { n: '삼족오', star: 4, e: 'fire', c: 0xffc23a, fly: 1.3, b: { critd: 0.25, bolt: 0.10 }, sk: 'sun1', d: '해 속에 사는 세 발 까마귀' },

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { load, Soup, collect, finish, pack, packAnim, sampleOwn, hex } from './bakelib.js';
-import { kit, Z0 } from './costume.js'; import { face as sculpt, dressHair, FACES } from './face.js'; import { people, PETS, decorate, arms } from './bake2.js';
+import { kit, Z0 } from './costume.js'; import { face as sculpt, dressHair, FACES } from './face.js'; import { people, PETS, decorate, arms } from './bake2.js'; import { gents } from './men.js';
 const V3 = THREE.Vector3, Q = THREE.Quaternion, M4 = THREE.Matrix4, qs = new URLSearchParams(location.search), want = qs.get('only')?.split(',');
 const QW = 'quaternius-showcase/public/glb/modular_women/', QM = 'quaternius-showcase/public/glb/modular_men/', QS = 'quaternius-showcase/public/glb/';
 const KA = 'KayKit-Character-Pack-Adventures-1.0/addons/kaykit_character_pack_adventures/', KS = 'KayKit-Character-Pack-Skeletons-1.0/addons/kaykit_character_pack_skeletons/';
@@ -48,7 +48,7 @@ async function human(def, look) {
   const tri = []; for (let i = 0; i < soup.idx.length; i += 3) { const t = [0, 1, 2].map((k) => soup.idx[i + k] * 3).map((o) => [soup.p[o], soup.p[o + 1], soup.p[o + 2]]); if (t[0][1] > 1.0 && t[0][1] < 1.6 && Math.abs(t[0][0]) < 0.2) tri.push(t); }
   const hit = (x, y) => { let z = 0.02; for (const [a, b, c] of tri) { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue; const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d; if (u >= -0.01 && v >= -0.01 && u + v <= 1.01) z = Math.max(z, u * a[2] + v * b[2] + (1 - u - v) * c[2]); } return z; };
   const B = (n) => BONES.indexOf(n); const K = kit(soup, B, J); K.hit = hit; if (look) dressHair(K, look = { ...look }); def.dress?.(K, J, B, soup); if (def.weapon) weapon(soup, def.weapon, J('HandR'), B('HandR')); if (def.weaponL) weapon(soup, def.weaponL, J('HandL'), B('HandL'), 1); if (def.all) for (let i = 0; i < soup.n; i++) { const c = def.all(soup.c.slice(i * 4, i * 4 + 3)); for (let k = 0; k < 3; k++) soup.c[i * 4 + k] = c[k]; }
-  if (look) { const fs = new Soup(); sculpt(kit(fs, B, J), fs, look); soup.face = fs; for (const q of [soup, fs]) enlarge(q, B('Head')); } return soup;
+  if (look) { const fs = new Soup(); sculpt(kit(fs, B, J), fs, look); soup.face = fs; for (const q of [soup, fs]) enlarge(q, B('Head'), look.big); } return soup;
 }
 /** 손에 쥔 무기 (T자세, 날은 +Z) */
 export function weapon(soup, kind, h, bone, left) {
@@ -105,7 +105,7 @@ const W = {
   master: { men: 1, parts: [['Head', 'King', { Gold: null, Hair_White: 0xe9e6e0 }], ['Body', 'Farmer', { LightBlue: 0x6f6048, Brown: 0x857354, Beige: 0x9a8864 }], ['Pants', 'Farmer', { LightBlue: 0x6b5c46, Brown: 0x5d4e3a }], ['Feet', 'Farmer', { Brown: 0x5d4a30 }]], dress: (K) => { K.skirt({ y0: 1.06, y1: 0.55, r0: [0.165, 0.135], r1: [0.25, 0.23], c: 0x7d6c50, c2: 0x5f523c, slit: 0.4, tatter: 0.14, m: 6 }); K.band({ y: 1.05, c: 0xb89c66, h: 0.06, r: [0.17, 0.138] }); K.beard({ c: 0xefece6, len: 0.34 }); K.strawHat({}); }, weapon: 'gourd' },
 };
 
-Object.assign(W, people({ H, robe, wuxia }));
+Object.assign(W, people({ H, robe, wuxia }), gents());
 
 // ── 요괴와 짐승: 자기 동작을 그대로 굽는다
 const cute = (n, extra = []) => ({ file: CUTE + 'FBX/' + n + '.fbx', tex: CUTE + 'Textures/' + n + '_Texture.png', h: 1.2, clips: [['idle', 'Idle', { loop: 1 }], ['run', 'Walk', { loop: 1 }], ['attack', 'Bite_Front'], ['death', 'Death'], ['hit', 'HitRecieve'], ...extra] });
@@ -139,8 +139,8 @@ async function beast(name, d) {
   save(name, pack({ bones: names, clips: an.meta, frames: an.frames.length, h: d.h }, { pos: m.pos, nor: m.nor, col: m.col, si: m.si, sw: m.sw, idx: m.idx, anim: packAnim(an.frames, all.length) }));
 }
 try {
-  if (!want || want.includes('anim')) for (const [n, f, cl] of [['anim_w', QW + 'Witch.glb', CLIPS], ['anim_m', QM + 'Farmer.glb', CLIPS.filter((c) => ['idle', 'talk', 'run', 'walk', 'death', 'hit', 'air', 'slam', 'sliceH', 'chop', 'sit', 'cheer', 'raise', 'lie'].includes(c[0]))]]) { const a = await humanAnim(f, cl); const g = await get(f); const N = {}; g.scene.traverse((o) => { if (o.isBone) N[o.name] = o; }); console.log(n, a.frames.length, JSON.stringify(Object.fromEntries(Object.entries(a.meta).map(([k, v]) => [k, v.d])))); save(n, pack({ bones: BONES, clips: a.meta, frames: a.frames.length, hand: wp(N.HandR).toArray(), handL: wp(N.HandL).toArray() }, { anim: packAnim(a.frames, BONES.length) })); }
-  for (const [n, d] of Object.entries(W)) { if (want && !want.includes(n) && !want.includes('people') && !(want.includes('sects') && n.startsWith('s_'))) continue; const s = await human(d, FACES[n]); let m = await finish(s, d.lod || 0); if (s.face) m = join(m, await finish(s.face, 0, 80)); console.log(n, '삼각형', m.nt, '점', m.nv); save(n, pack({ rig: d.men ? 'anim_m' : 'anim_w', h: 1.85 }, { pos: m.pos, nor: m.nor, col: m.col, si: m.si, sw: m.sw, idx: m.idx })); }
+  if (!want || want.includes('anim')) for (const [n, f, cl] of [['anim_w', QW + 'Witch.glb', CLIPS], ['anim_m', QM + 'Farmer.glb', CLIPS]]) { const a = await humanAnim(f, cl); const g = await get(f); const N = {}; g.scene.traverse((o) => { if (o.isBone) N[o.name] = o; }); console.log(n, a.frames.length, JSON.stringify(Object.fromEntries(Object.entries(a.meta).map(([k, v]) => [k, v.d])))); save(n, pack({ bones: BONES, clips: a.meta, frames: a.frames.length, hand: wp(N.HandR).toArray(), handL: wp(N.HandL).toArray() }, { anim: packAnim(a.frames, BONES.length) })); }
+  for (const [n, d] of Object.entries(W)) { if (want && !want.includes(n) && !want.includes('people') && !(want.includes('sects') && n.startsWith('s_')) && !(want.includes('gents') && /^m(_|hero)/.test(n))) continue; const s = await human(d, FACES[n]); let m = await finish(s, d.lod || 0); if (s.face) m = join(m, await finish(s.face, 0, 80)); console.log(n, '삼각형', m.nt, '점', m.nv); save(n, pack({ rig: d.men ? 'anim_m' : 'anim_w', h: 1.85 }, { pos: m.pos, nor: m.nor, col: m.col, si: m.si, sw: m.sw, idx: m.idx })); }
   if (!want || want.includes('weapons')) for (const k of Object.keys(WEAPONS)) { const s = new Soup(); weapon(s, k, new V3(0.085, 0.035, 0), 0); const m = await finish(s, 0, 30); save('w_' + k, pack({}, { pos: m.pos, nor: m.nor, col: m.col, idx: m.idx })); }
   for (const [n, d] of Object.entries(BEAST)) if (!want || want.includes(n) || want.includes('beasts') || want.includes('pets') && n in PETS) { try { await beast(n, d); } catch (e) { console.log('실패', n, e.message, e.stack?.slice(0, 300)); } }
 } catch (e) { console.log('오류', e.message, e.stack?.slice(0, 800)); }
