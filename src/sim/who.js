@@ -19,6 +19,9 @@ export const MEN = {
   hyeongsan: { h: '곡하온', say: [[/곡비연/g, '곡하온'], [/언니/g, '오라버니']] },
   haenam: { h: '해강', say: [[/해랑/g, '해강']] },
   jeonjin: { h: '능설후', say: [[/설화/g, '설후'], sis] },
+  dangga: { h: '당소휘', say: [[/소희/g, '소휘']] },
+  nokrim: { h: '임호건', say: [[/호연/g, '호건']] },
+  magyo: { h: '설무현', say: [[/무연/g, '무현'], [/교주님은 여자/g, '교주님은 남자']] },
 };
 export const heroName = (sect, man) => (man ? MEN[sect].h : SECTS[sect].h);
 export const heroTitle = (sect, man) => (man && MEN[sect].t) || SECTS[sect].t;

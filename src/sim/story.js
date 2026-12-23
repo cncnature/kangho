@@ -1,6 +1,6 @@
-// 열네 문파의 시나리오. 한 줄 글로 적고 parse 가 할 일 목록으로 바꾼다.
+// 열일곱 문파의 시나리오. 한 줄 글로 적고 parse 가 할 일 목록으로 바꾼다.
 // T 말걸기 / K 소탕 / F 기연 / G 줍기 / H 현상범 / D 지키기 / E 호위 / U 비무 / W 거점 빼앗기 / B 두목.   "누구: 말" 은 시작할 때, ">누구: 말" 은 끝낼 때.
-import { LVS } from './data.js'; import { xpFor } from './hero.js'; import { MORE } from './more/index.js';
+import { LVS } from './data.js'; import { xpFor } from './hero.js'; import { MORE } from './more/index.js'; import { FIRST } from './more/new.js'; import { RIVAL } from './more/rival.js';
 const TXT = {
 hwasan: `
 # 꽃이 피지 않는 산
@@ -867,6 +867,7 @@ me: 매일 새로 보고 싶었습니다, 언니.
 >me: 언니는 늘 작은 쪽을 가져갔지요. 기억났습니다.
 >nar: 능설화의 수첩 마지막 장. '오늘은 아무것도 잊지 않았다.'
 ` };
+Object.assign(TXT, FIRST);
 const LINE = /^(>?)([a-z_0-9]+): (.+)$/, KIND = { T: 'talk', K: 'kill', F: 'fate', G: 'gather', H: 'hunt', D: 'guard', E: 'escort', W: 'flags', B: 'boss', C: 'combo' };
 const WT = { T: 25, K: 95, F: 70, G: 75, H: 95, D: 85, E: 95, W: 120, B: 240, C: 80 };
 /** 장마다 적의 세기. 1부는 LVS, 그 뒤로는 장마다 두 단쯤 오른다 */
@@ -874,18 +875,23 @@ export const chLv = (c) => LVS[c] ?? Math.round(24 + (c - 5) * 2.2);
 const xpN = (c, t) => Math.round(c < 6 ? WT[t] * (1 + c * 1.55) * (1 + c * 0.45) : WT[t] / 95 * xpFor(chLv(c)) * 0.12);
 /** 수를 적지 않은 할 일은 장에 맞춰 정한다 */
 const auto = (t, c) => ({ K: 170 + c * 5, F: 2, G: 6, H: 3 + (c > 17), D: 45 + c, C: 150 + c * 12 })[t];
-/** 글을 할 일 목록으로 바꾼다. "## 제목"은 부, "# 제목"은 장이다 */
+/** 끼워 넣는 장: 부마다 셋째 장이 끝난 자리에 문파 전쟁 이야기를 하나씩 넣는다 */
+export function weave(txt, adds) { const l = txt.split('\n'), out = []; let a = -1, c = 0; for (const x of l) { if (x.startsWith('## ')) { a++; c = 0; } else if (x.startsWith('# ') && ++c === 4 && adds[a]) out.push('# +' + adds[a]); out.push(x); } return out.join('\n'); }
+/** 글을 할 일 목록으로 바꾼다. "# +제목"은 끼어든 장이라 장 수를 세지 않는다. "## 제목"은 부, "# 제목"은 장이다 */
 export function parse(txt) {
-  const out = [], acts = []; let ch = -1, act = -1, title = '', last = null;
-  for (const raw of txt.trim().split('\n')) { const l = raw.trim(); if (!l) continue; if (l.startsWith('## ')) { if (last) last.last = 1; act++; acts.push(l.slice(3)); continue; } if (l[0] === '#') { ch++; title = l.slice(2); continue; } const m = LINE.exec(l); if (m) { (m[1] ? (last.end ??= []) : (last.say ??= [])).push([m[2], m[3]]); continue; }
-    const t = l[0], [a, name, x] = l.slice(2).split('|'), [zb, n] = a.split(' '), [zone, boss] = zb.split(':'); if (!KIND[t] || !name) throw new Error('읽을 수 없는 줄: ' + l); const q = { t: KIND[t], n: name, ch, act, title, xp: xpN(ch, t) };
+  const out = [], acts = []; let ch = -1, act = -1, title = '', last = null, add = false;
+  for (const raw of txt.trim().split('\n')) { const l = raw.trim(); if (!l) continue; if (l.startsWith('## ')) { if (last) last.last = 1; act++; acts.push(l.slice(3)); continue; } if (l[0] === '#') { add = l[2] === '+'; if (!add) ch++; title = l.slice(add ? 3 : 2); continue; } const m = LINE.exec(l); if (m) { (m[1] ? (last.end ??= []) : (last.say ??= [])).push([m[2], m[3]]); continue; }
+    const t = l[0], [a, name, x] = l.slice(2).split('|'), [zb, n] = a.split(' '), [zone, boss] = zb.split(':'); if (!KIND[t] || !name) throw new Error('읽을 수 없는 줄: ' + l); const q = { t: KIND[t], n: name, ch, act, title, xp: xpN(ch, t) }; if (add) q.add = 1;
     if (t === 'T') { q.npc = zone; for (const g of (x || '').split(',').filter(Boolean)) if (g[0] === 's' && g.length === 2) (q.give ??= {}).s = +g[1]; else q.hero = g.split(':')[1]; } else if (t === 'W') { q.zone = 'war'; q.c = +zone; } else { q.zone = zone; const c = +n || (t === 'C' && zone === 'war' ? 90 + ch * 4 : auto(t, ch)); if (c) q.c = c; if (boss) q.boss = boss; if (x) q.what = x; if (t === 'E') q.c = 100; }
     if (ch === 0 && t === 'T') q.start = 1; out.push(q); last = q; }
   last.last = last.final = 1; out.push({ t: 'free', n: '천하제일. 자유롭게 강호 누비기', ch, act, title: '강호 유람', xp: 0 }); return [out, acts];
 }
-const ALLTXT = Object.fromEntries(Object.entries(TXT).map(([k, v]) => { const [, one, rest] = /^\s*1: (.+)\n([\s\S]*)$/.exec(MORE[k]) ?? [0, '1부', '']; return [k, parse(`## ${one}\n${v}\n${rest}`)]; }));
+const ALLTXT = Object.fromEntries(Object.entries(TXT).map(([k, v]) => { const [, one, rest] = /^\s*1: (.+)\n([\s\S]*)$/.exec(MORE[k]) ?? [0, '1부', '']; return [k, parse(weave(`## ${one}\n${v}\n${rest}`, (RIVAL[k] ?? '').split(/^# /m).slice(1).map((x) => x.trim())))]; }));
 export const STORY = Object.fromEntries(Object.entries(ALLTXT).map(([k, [q]]) => [k, q]));
+/** 끼어든 장이 없던 때의 순번이 지금의 어디인지 */
+export const OLD = Object.fromEntries(Object.entries(STORY).map(([k, l]) => [k, l.map((q, i) => (q.add ? -1 : i)).filter((i) => i >= 0)]));
+export const placeOf = (d) => { const l = OLD[d.sect] ?? [0], i = d.quest || 0; return d.qv ? i : l[Math.min(i, l.length - 1)]; };
 /** 부의 제목 */
 export const ACTS = Object.fromEntries(Object.entries(ALLTXT).map(([k, [, a]]) => [k, a]));
 /** 문파마다 사냥터를 도는 순서 */
-export const ROUTE = Object.fromEntries(Object.entries(STORY).map(([k, q]) => [k, [...new Set(q.map((x) => x.zone).filter(Boolean))]]));
+export const ROUTE = Object.fromEntries(Object.entries(STORY).map(([k, q]) => [k, [...new Set(q.map((x) => x.zone).filter((z) => z && !z.startsWith('h_')))]]));

@@ -1,5 +1,5 @@
 // 저장 칸: 문파마다 여자, 남자 하나씩. 예전의 하나뿐이던 저장은 제 문파 칸으로 한 번 옮기고 원본은 그대로 둔다
-import { SECTS, SECT_IDS } from './sects.js'; import { storyOf, fromSlot, slotOf } from './who.js';
+import { SECTS, SECT_IDS } from './sects.js'; import { placeOf } from './story.js'; import { storyOf, fromSlot, slotOf } from './who.js';
 const KEY = 'dongnyang-musou';
 const ALL = () => [...SECT_IDS, ...SECT_IDS.map((id) => id + ':m')];
 export class Slots {
@@ -19,5 +19,5 @@ export class Slots {
   /** 지금 칸보다 앞서 있어서 되살릴 만한 저장 */
   lost() { const o = this.old(), l = ALL().map((id) => ({ id, raw: this.s.get(this.key(id) + '~') })).filter((x) => x.raw); if (o) l.push(o); return l.map((x) => ({ ...x, ...this.info(x.id, x.raw) })).filter((x) => { const n = this.info(x.id); return x.lv && (!n || x.quest > n.quest || (x.quest === n.quest && x.lv > n.lv)); }); }
   restore({ id, raw }) { this.fresh(id); this.put(id, raw); }
-  info(id, raw = this.get(id)) { try { const d = JSON.parse(raw); if (!d) return null; const { sect, man } = fromSlot(id), l = storyOf(sect, man), q = l[Math.min(d.quest || 0, l.length - 1)]; return { quest: d.quest || 0, lv: d.hero?.lv ?? 1, act: q.act + 1, title: q.title, done: q.t === 'free', pct: Math.floor((d.quest || 0) / (l.length - 1) * 100) }; } catch { return null; } }
+  info(id, raw = this.get(id)) { try { const d = JSON.parse(raw); if (!d) return null; const { sect, man } = fromSlot(id), l = storyOf(sect, man), n = Math.min(placeOf({ ...d, sect }), l.length - 1), q = l[n]; return { quest: n, lv: d.hero?.lv ?? 1, act: q.act + 1, title: q.title, done: q.t === 'free', pct: Math.floor(n / (l.length - 1) * 100) }; } catch { return null; } }
 }

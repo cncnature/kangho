@@ -1,0 +1,7 @@
+<body style="margin:0"><script type="module">
+// 짐승 보기: ?only=a,b
+import * as THREE from 'three'; import { unpack, Anim, Pose, Crowd, geometry } from '/src/gfx/crowd.js';
+const L = new URLSearchParams(location.search).get('only').split(','), W = 240, H = 240, N = 8, r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), cv = document.createElement('canvas'); cv.width = N * W; cv.height = Math.ceil(L.length * 2 / N) * H; document.body.append(cv); const x = cv.getContext('2d'); r.setSize(W, H); let k = 0;
+for (const n of L) { const b = unpack(await (await fetch('/m/' + n + '.bin?' + Date.now())).arrayBuffer()), rig = new Anim(b), h = b.head.h; for (const [c0, t] of [['idle', 0.2], ['attack', 0.4]]) { const s = new THREE.Scene(); s.background = new THREE.Color(0x6a7a8c); s.add(new THREE.HemisphereLight(0xf2f6ff, 0xa08870, 2)); const d = new THREE.DirectionalLight(0xfff0d8, 3); d.position.set(2, 3, 5); s.add(d); const c = new Crowd(geometry(b.a), rig, 1), p = new Pose(rig).play(c0); p.t = t; c.begin(); c.add(0, 0, 0, 0.7, p); c.end(); s.add(c.mesh); const m = new THREE.PerspectiveCamera(26, 1, 0.1, 40); m.position.set(0, h * 0.8, h * 3.6); m.lookAt(0, h * 0.5, 0); r.render(s, m); x.drawImage(r.domElement, k % N * W, Math.floor(k / N) * H); k++; } }
+window.__ready = 1;
+</script>

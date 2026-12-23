@@ -1,4 +1,4 @@
-// 열네 문파와 고유 무공. 무공은 동작 조각(acts)을 이어 붙여 만든다.
+// 열일곱 문파와 고유 무공. 무공은 동작 조각(acts)을 이어 붙여 만든다.
 // a: 조각 이름, k: 위력 몫, r: 반지름, d: 늦춤(초), n/gap: 되풀이, f: 보이는 이펙트, c: 색
 const petals = (o = {}) => ({ a: 'fx', fx: 'petals', r: 6, life: 1.6, n: 40, ...o }), sigil = (k, o = {}) => ({ a: 'fx', fx: 'sigil', k, r: 6, life: 1.6, ...o });
 export const SECTS = {
@@ -14,11 +14,14 @@ export const SECTS = {
   gongdong: { n: '공동파', h: '마연', t: '백 일의 주먹', w: 'gauntlet', e: 'fist', col: 0xff7a50, star: 1, motto: '오늘 쥔 주먹은 오늘 편다', pas: ['배수진', '체력이 줄수록 공격력이 오른다 (최대 +30%)', { rage: 0.30 }], sk: ['seven1', 'seven2', 'seven3'] },
   cheongseong: { n: '청성파', h: '은소소', t: '의뢰받은 그림자', w: 'dagger', e: 'venom', col: 0x4fe0b0, star: 0, motto: '그림자는 약속을 지킨다', pas: ['암살술', '치명타 피해 +35%', { critd: 0.35 }], sk: ['shade1', 'shade2', 'shade3'] },
   hyeongsan: { n: '형산파', h: '곡비연', t: '소리를 잃은 악사', w: 'flute', e: 'yin', col: 0x8af0c0, star: 1, motto: '가락이 닿는 곳이 전장이다', pas: ['절대음감', '무공 범위 +12%, 내공 회복 +25%', { area: 0.12, mpr: 0.25 }], sk: ['song1', 'song2', 'song3'] },
-  haenam: { n: '해남파', h: '해랑', t: '파도를 부르는 아이', w: 'dao', e: 'blade', col: 0x3aa8ff, star: 0, motto: '파도는 물러난 만큼 돌아온다', pas: ['만조', '그릇과 기세가 20% 빨리 찬다', { bowl: 0.2, rageGain: 0.2 }], sk: ['wave1', 'wave2', 'wave3'] },
-  jeonjin: { n: '전진교', h: '능설화', t: '기억을 잃는 봉인지기', w: 'whisk', e: 'yin', col: 0x8fb0ff, star: 2, motto: '잊어도 마음은 남는다', pas: ['북두 강기', '최대 내공 +20%, 무공 재사용 -8%', { mp: 0.20, cdr: 0.08 }], sk: ['star1', 'star2', 'star3'] } };
+  haenam: { n: '해남파', h: '해랑', t: '파도를 부르는 뱃사람', w: 'dao', e: 'blade', col: 0x3aa8ff, star: 0, motto: '파도는 물러난 만큼 돌아온다', pas: ['만조', '그릇과 기세가 20% 빨리 찬다', { bowl: 0.2, rageGain: 0.2 }], sk: ['wave1', 'wave2', 'wave3'] },
+  jeonjin: { n: '전진교', h: '능설화', t: '기억을 잃는 봉인지기', w: 'whisk', e: 'yin', col: 0x8fb0ff, star: 2, motto: '잊어도 마음은 남는다', pas: ['북두 강기', '최대 내공 +20%, 무공 재사용 -8%', { mp: 0.20, cdr: 0.08 }], sk: ['star1', 'star2', 'star3'] },
+  dangga: { n: '사천당가', h: '당소희', t: '독을 못 먹는 후계자', w: 'darts', e: 'venom', col: 0x9ae04a, star: 1, motto: '독도 약도 손끝에서 갈린다', pas: ['만독불침', '모든 공격에 독이 묻고 받는 피해 -6%', { poison: 0.12, guard: 0.06 }], sk: ['tang1', 'tang2', 'tang3'] },
+  nokrim: { n: '녹림', h: '임호연', t: '열여덟 산채의 막내 두령', w: 'axe', e: 'fist', col: 0xd89a4a, star: 0, motto: '길을 막은 자가 길을 지킨다', pas: ['산적의 배짱', '최대 체력 +12%, 엽전을 30% 더 줍는다', { hp: 0.12, gold: 0.3 }], sk: ['axe1', 'axe2', 'axe3'] },
+  magyo: { n: '천마신교', h: '설무연', t: '왕좌를 잃은 천마', w: 'demon', e: 'yin', col: 0xd02a6a, star: 2, motto: '천하를 삼켰던 손으로 밥을 푼다', pas: ['천마군림', '공격력 +5%, 치명타 피해 +20%', { atk: 0.05, critd: 0.20 }], sk: ['demon1', 'demon2', 'demon3'] } };
 export const SECT_IDS = Object.keys(SECTS);
-const P = 0xf27a9c, B = 0xff2a40, T = 0xbfe8f4, G = 0xffb03a, S = 0x3aa8ff, J = 0x7fa6ff, M = 0x8af0c0;
-/** 문파 무공 마흔둘. tier 1 은 처음부터, 2·3 은 이야기 속에서 배운다 */
+const P = 0xf27a9c, B = 0xff2a40, T = 0xbfe8f4, G = 0xffb03a, S = 0x3aa8ff, J = 0x7fa6ff, M = 0x8af0c0, D = 0x9ae04a, N = 0xe8a850, C = 0xd02a6a;
+/** 문파 무공 쉰하나. tier 1 은 처음부터, 2·3 은 이야기 속에서 배운다 */
 export const SECT_SKILLS = {
   plum1: { n: '매화분분', e: 'blade', c: P, mp: 12, cd: 2.4, mul: 3.0, clip: 'sliceD', d: '흩날리는 꽃잎 사이로 세 번 벤다.', acts: [{ a: 'cone', r: 6.5, arc: 2.2, k: 0.34, kb: 3, n: 3, gap: 0.12 }, petals({ at: 'front', r: 5, n: 26 })] },
   plum2: { n: '이십사수 매화검', e: 'blade', c: P, mp: 26, cd: 9, mul: 5.2, clip: 'spinning', d: '스물네 줄기 검로가 둘레를 휩쓴다.', acts: [{ a: 'nova', r: 6, k: 0.125, kb: 1, up: 1.5, n: 8, gap: 0.11, f: 'slash' }, petals({ r: 7, n: 70, life: 2 })] },
@@ -60,5 +63,14 @@ export const SECT_SKILLS = {
   wave3: { n: '해룡노도', e: 'blade', c: S, mp: 46, cd: 20, mul: 11, clip: 'slam', d: '세 겹 파도 뒤로 바다의 용이 덮친다.', acts: [{ a: 'wave', len: 18, w: 5, k: 0.2, n: 3, gap: 0.35, kb: 6 }, { a: 'dragonshot', len: 24, r: 4, k: 0.55, kb: 12, up: 8, d: 1.1 }] },
   star1: { n: '장심뢰', e: 'yin', c: J, mp: 12, cd: 2.4, mul: 2.5, clip: 'cast', d: '손바닥에서 벼락이 뻗어 여섯 번 옮겨붙는다.', acts: [{ a: 'chain', n: 6, k: 1 }] },
   star2: { n: '칠성보', e: 'yin', c: J, mp: 26, cd: 9, mul: 5.4, clip: 'raise', d: '일곱 별 자리에 벼락 기둥이 솟는다.', acts: [{ a: 'pillars', n: 7, dip: 1, r: 3, k: 0.4, d: 0.15, gap: 0.12 }, sigil(1, { r: 6, life: 1.8 })] },
-  star3: { n: '북두천강진', e: 'yin', c: J, mp: 48, cd: 21, mul: 11, clip: 'raise', d: '팔괘진이 열리고 하늘의 벼락이 빗발친다.', acts: [sigil(1, { r: 12, life: 3.2 }), { a: 'storm', r: 11, n: 16, gap: 0.13, k: 0.11 }, { a: 'nova', r: 12, k: 0.4, kb: 8, up: 6, d: 2.4, st: 'yin' }] } };
+  star3: { n: '북두천강진', e: 'yin', c: J, mp: 48, cd: 21, mul: 11, clip: 'raise', d: '팔괘진이 열리고 하늘의 벼락이 빗발친다.', acts: [sigil(1, { r: 12, life: 3.2 }), { a: 'storm', r: 11, n: 16, gap: 0.13, k: 0.11 }, { a: 'nova', r: 12, k: 0.4, kb: 8, up: 6, d: 2.4, st: 'yin' }] },
+  tang1: { n: '칠보추혼침', e: 'venom', c: D, mp: 11, cd: 2.1, mul: 2.8, clip: 'sliceD', d: '일곱 걸음 안에 쓰러뜨리는 독침 아홉 대를 뿌린다.', acts: [{ a: 'qi', n: 9, spread: 0.11, r: 0.9, k: 0.3, v: 30, life: 0.5, st: 'venom' }] },
+  tang2: { n: '만독화원', e: 'venom', c: D, mp: 26, cd: 10, mul: 5.2, clip: 'cast', d: '독꽃 밭을 피워 적을 끌어들이고 마지막에 한꺼번에 터뜨린다.', acts: [{ a: 'field', at: 'target', r: 7, k: 0.05, life: 4, tick: 0.4, pull: 5, f: 'cloud', st: 'venom' }, petals({ at: 'target', r: 7, n: 50, life: 3.6 }), { a: 'nova', at: 'target', r: 7.5, k: 0.5, kb: 9, up: 6, d: 4 }] },
+  tang3: { n: '만천화우', e: 'venom', c: D, mp: 46, cd: 20, mul: 11.5, clip: 'spin', d: '하늘을 덮은 암기가 꽃비처럼 쏟아진다. 피할 자리가 없다.', acts: [sigil(5, { r: 12, life: 2.8 }), petals({ r: 12, n: 110, life: 2.6 }), { a: 'qi', n: 18, spread: 0.349, r: 1.3, k: 0.2, v: 22, life: 0.8, st: 'venom' }, { a: 'rain', r: 11, k: 0.5, n: 90, d: 0.5 }, { a: 'nova', r: 12, k: 0.35, kb: 10, up: 6, d: 1.8, st: 'venom' }] },
+  axe1: { n: '개산부', e: 'fist', c: N, mp: 13, cd: 2.6, mul: 3.3, clip: 'chop', d: '산을 쪼개는 도끼질. 앞으로 땅이 갈라진다.', acts: [{ a: 'pillars', n: 4, step: 2, r: 2.4, k: 0.4, up: 5, d: 0.12 }] },
+  axe2: { n: '통나무 굴리기', e: 'fist', c: N, mp: 24, cd: 9, mul: 5.2, clip: 'sliceH', d: '산채에서 하던 대로 통나무 세 개를 연달아 굴린다.', acts: [{ a: 'wave', len: 16, w: 4, k: 0.4, n: 3, gap: 0.3, kb: 11 }] },
+  axe3: { n: '거령벽산', e: 'fist', c: N, mp: 46, cd: 20, mul: 12, clip: 'slam', hpc: 0.03, d: '거인의 무쇠 날이 떨어지고 둘레의 땅이 모두 일어선다.', acts: [sigil(4, { at: 'target', r: 11, life: 2.4 }), { a: 'bigsword', r: 9, k: 0.65, d: 0.9 }, { a: 'pillars', n: 16, ring: 9, r: 2.6, k: 0.2, up: 9, d: 1.1 }, { a: 'nova', at: 'target', r: 12, k: 0.2, kb: 18, up: 8, d: 1.5 }] },
+  demon1: { n: '흑천마영검', e: 'yin', c: C, mp: 12, cd: 2.4, mul: 3.1, clip: 'slash', d: '검은 초승달 셋이 부챗살로 날아가 모두를 꿰뚫는다.', acts: [{ a: 'qi', n: 3, spread: 0.3, r: 2.0, k: 0.5, v: 21, life: 0.75 }] },
+  demon2: { n: '만마앙복', e: 'yin', c: C, mp: 28, cd: 10, mul: 5.4, clip: 'raise', d: '만 마리 마물의 그림자가 일어나 적을 무릎 꿇린다.', acts: [sigil(5, { r: 8, life: 2 }), { a: 'shades', n: 8, r: 2.8, k: 0.2 }, { a: 'nova', r: 8.5, k: 0.45, kb: -4, d: 1.0, st: 'yin' }] },
+  demon3: { n: '천마강림', e: 'yin', c: C, mp: 48, cd: 21, mul: 12, clip: 'raise', d: '하늘이 검어지고 천마의 그림자가 내려앉아 모든 것을 삼켰다 뱉는다.', acts: [sigil(5, { r: 13, life: 3.2 }), { a: 'inv', t: 1.6 }, { a: 'field', r: 12, k: 0.045, life: 2, tick: 0.25, pull: 12, f: 'whirl' }, { a: 'storm', r: 11, n: 10, gap: 0.16, k: 0.06, d: 0.4 }, { a: 'nova', r: 13, k: 0.6, kb: 18, up: 10, d: 2.3 }] } };
 for (const [s, d] of Object.entries(SECTS)) d.sk.forEach((k, i) => { if (SECT_SKILLS[k]) Object.assign(SECT_SKILLS[k], { sect: s, tier: i + 1 }); });
