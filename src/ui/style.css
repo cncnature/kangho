@@ -126,3 +126,9 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* 남녀 고르기 */
 .sx { display: flex; gap: 6px; margin: 10px 0; } #tt .sx button { flex: 1; min-height: 44px; padding: 5px 10px; font-size: 17px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 236, 200, .25); color: var(--paper2); } #tt .sx button.on { background: var(--c); border-color: #fff2cf; color: #1a0f0b; } .sx small { display: inline; margin-left: 7px; font-size: 13px; }
 @media (max-width: 640px) { #tt .pd .sx { max-width: 56%; } #tt .sx button { padding: 3px 6px; font-size: 15px; } .sx small { display: block; margin: 0; font-size: 12px; } }
+/* 첫 화면의 캐릭터 목록 */
+#tt h2 { font: 20px "Black Han Sans"; margin: 16px 0 8px; } .my { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; max-width: 800px; max-height: 38vh; overflow: auto; margin-bottom: 16px; touch-action: pan-y; } .my button { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 0 12px 0 0; text-align: left; background: rgba(20, 11, 8, .82); border: 1px solid var(--c); overflow: hidden; } .my button:hover, .my button:first-child { background: color-mix(in srgb, var(--c) 34%, #1a100c); } .my img { width: 62px; height: 68px; object-fit: cover; object-position: 50% 8%; flex: none; } .my b { display: block; font: 18px "Black Han Sans"; } .my small { font-size: 13.5px; color: var(--paper2); }
+.lost { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; } .lost button { padding: 8px 14px; font-size: 14px; background: rgba(60, 40, 30, .85); }
+.gr .lvb + .lvb { top: 30px; }
+@media (max-width: 640px) { .my { grid-template-columns: 1fr; max-height: 34vh; } #tt .my button { min-height: 60px; } }
+@media (max-height: 520px) { #tt h1 { font-size: 60px; } #tt h2 { margin: 6px 0; } .my { max-height: 42vh; margin-bottom: 8px; } }
