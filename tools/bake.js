@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { load, Soup, collect, finish, pack, packAnim, sampleOwn, hex } from './bakelib.js';
-import { kit, Z0 } from './costume.js';
+import { kit, Z0 } from './costume.js'; import { people, PETS, decorate, arms } from './bake2.js';
 const V3 = THREE.Vector3, Q = THREE.Quaternion, M4 = THREE.Matrix4, qs = new URLSearchParams(location.search), want = qs.get('only')?.split(',');
 const QW = 'quaternius-showcase/public/glb/modular_women/', QM = 'quaternius-showcase/public/glb/modular_men/', QS = 'quaternius-showcase/public/glb/';
 const KA = 'KayKit-Character-Pack-Adventures-1.0/addons/kaykit_character_pack_adventures/', KS = 'KayKit-Character-Pack-Skeletons-1.0/addons/kaykit_character_pack_skeletons/';
@@ -47,7 +47,7 @@ async function human(def) {
   // 가슴 앞면 높이 (옷깃을 몸에 붙이기)
   const tri = []; for (let i = 0; i < soup.idx.length; i += 3) { const t = [0, 1, 2].map((k) => soup.idx[i + k] * 3).map((o) => [soup.p[o], soup.p[o + 1], soup.p[o + 2]]); if (t[0][1] > 1.0 && t[0][1] < 1.6 && Math.abs(t[0][0]) < 0.2) tri.push(t); }
   const hit = (x, y) => { let z = 0.02; for (const [a, b, c] of tri) { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue; const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d; if (u >= -0.01 && v >= -0.01 && u + v <= 1.01) z = Math.max(z, u * a[2] + v * b[2] + (1 - u - v) * c[2]); } return z; };
-  const B = (n) => BONES.indexOf(n); const K = kit(soup, B, J); K.hit = hit; def.dress?.(K, J, B, soup); if (def.weapon) weapon(soup, def.weapon, J('HandR'), B('HandR')); if (def.weaponL) weapon(soup, def.weaponL, J('HandL'), B('HandL'), 1);
+  const B = (n) => BONES.indexOf(n); const K = kit(soup, B, J); K.hit = hit; def.dress?.(K, J, B, soup); if (def.weapon) weapon(soup, def.weapon, J('HandR'), B('HandR')); if (def.weaponL) weapon(soup, def.weaponL, J('HandL'), B('HandL'), 1); if (def.all) for (let i = 0; i < soup.n; i++) { const c = def.all(soup.c.slice(i * 4, i * 4 + 3)); for (let k = 0; k < 3; k++) soup.c[i * 4 + k] = c[k]; }
   return soup;
 }
 /** 손에 쥔 무기 (T자세, 날은 +Z) */
@@ -66,6 +66,7 @@ export const WEAPONS = {
   fan: (P) => { for (let i = -4; i <= 4; i++) { const a = i * 0.17; P([{ z: 0.02, pts: circ(0.006, 4), c: 0xd9b04a }, { z: 0.36, pts: circ(0.006, 4).map(([x, y]) => [x + Math.sin(a) * 0.32 * 1, y]), c: 0xd9b04a }]); } P([{ z: 0.12, pts: dia(0.12, 0.002), c: 0xe9ddd0 }, { z: 0.36, pts: dia(0.31, 0.002), c: 0xc8344a }, { z: 0.40, pts: dia(0.29, 0.002), c: 0xe9ddd0 }]); },
   great: (P) => { P(rod(-0.22, 0.10, 0.018, 0x2a1c22)); P(rod(-0.27, -0.21, 0.03, 0xe0b040)); P([{ z: 0.10, pts: dia(0.11, 0.03), c: 0xe0b040 }, { z: 0.15, pts: dia(0.08, 0.024), c: 0xe0b040 }]); P(blade(0.14, 1.25, 0.045, 0.011, 0xfff1c8, 0.2)); P(blade(0.16, 1.1, 0.012, 0.014, 0xff7a3a, 0.2)); },
   pipe: (P) => { P(rod(-0.25, 0.62, 0.02, 0x8d959c)); P(rod(0.5, 0.64, 0.027, 0x6c747a)); }, gourd: (P) => { P(rod(-0.1, 0.02, 0.012, 0x7a2b22)); P([{ z: 0.0, pts: circ(0.01), c: 0xb5793a }, { z: 0.05, pts: circ(0.045), c: 0xc08643 }, { z: 0.10, pts: circ(0.02), c: 0xb5793a }, { z: 0.17, pts: circ(0.075), c: 0xc98f4a }, { z: 0.24, pts: circ(0.06), c: 0xc08643 }, { z: 0.27, pts: circ(0.005), c: 0xb5793a }]); } };
+Object.assign(WEAPONS, arms({ rod, blade, circ, dia }));
 const noHat = (m, p) => p.y > 1.60 && /Purple|Gold|Brown2$/.test(m) ;
 const HAIR = 0x1c1a22;
 const face = { Skin: 0xf2c9a8 };
@@ -104,6 +105,8 @@ const W = {
   master: { men: 1, parts: [['Head', 'King', { Gold: null, Hair_White: 0xe9e6e0 }], ['Body', 'Farmer', { LightBlue: 0x6f6048, Brown: 0x857354, Beige: 0x9a8864 }], ['Pants', 'Farmer', { LightBlue: 0x6b5c46, Brown: 0x5d4e3a }], ['Feet', 'Farmer', { Brown: 0x5d4a30 }]], dress: (K) => { K.skirt({ y0: 1.06, y1: 0.55, r0: [0.165, 0.135], r1: [0.25, 0.23], c: 0x7d6c50, c2: 0x5f523c, slit: 0.4, tatter: 0.14, m: 6 }); K.band({ y: 1.05, c: 0xb89c66, h: 0.06, r: [0.17, 0.138] }); K.beard({ c: 0xefece6, len: 0.34 }); K.strawHat({}); }, weapon: 'gourd' },
 };
 
+Object.assign(W, people({ H, robe, wuxia }));
+
 // ── 요괴와 짐승: 자기 동작을 그대로 굽는다
 const cute = (n, extra = []) => ({ file: CUTE + 'FBX/' + n + '.fbx', tex: CUTE + 'Textures/' + n + '_Texture.png', h: 1.2, clips: [['idle', 'Idle', { loop: 1 }], ['run', 'Walk', { loop: 1 }], ['attack', 'Bite_Front'], ['death', 'Death'], ['hit', 'HitRecieve'], ...extra] });
 const animal = (n, h) => ({ file: QS + 'animals_pack/' + n + '.glb', h, clips: [['idle', 'Idle', { loop: 1 }], ['run', 'Gallop', { loop: 1 }], ['walk', 'Walk', { loop: 1 }], ['attack', 'Attack'], ['death', 'Death'], ['hit', 'Idle_HitReact_Left']], lod: 1900 });
@@ -116,6 +119,7 @@ const BEAST = {
   spider: { file: QS + 'easy_enemies_pack/Spider.glb', h: 0.9, clips: [['idle', 'Spider_Idle', { loop: 1 }], ['run', 'Spider_Walk', { loop: 1 }], ['attack', 'Spider_Attack'], ['death', 'Spider_Death']], lod: 1600 },
   trex: { file: QS + 'dinosaurs_pack/Trex.glb', h: 3.0, clips: [['idle', 'TRex_Idle', { loop: 1 }], ['run', 'TRex_Run', { loop: 1 }], ['attack', 'TRex_Attack'], ['death', 'TRex_Death']] },
 };
+Object.assign(BEAST, PETS);
 async function beast(name, d) {
   const g = await load(d.file); const scene = g.scene; let tex = null; if (d.tex) { tex = await new THREE.TextureLoader().loadAsync('/tools/ext/' + encodeURI(d.tex)); }
   scene.updateMatrixWorld(true); const all = []; scene.traverse((o) => { if (o.isBone && (!d.bones || d.bones(o.name))) all.push(o); }); const names = all.map((b) => b.name);
@@ -125,13 +129,15 @@ async function beast(name, d) {
   const T = new M4().makeScale(k, k, k).multiply(new M4().makeTranslation(-c.x, -box.min.y, -c.z)), Ti = T.clone().invert(); const p = new V3(); for (let i = 0; i < soup.n; i++) { p.set(soup.p[i * 3], soup.p[i * 3 + 1], soup.p[i * 3 + 2]).applyMatrix4(T); soup.p[i * 3] = p.x; soup.p[i * 3 + 1] = p.y; soup.p[i * 3 + 2] = p.z; }
   const inv = all.map((b) => b.matrixWorld.clone().invert()); const an = sampleOwn(scene, g.animations, all, inv, d.clips, 15, (m) => T.clone().multiply(m).multiply(Ti));
   if (/skel/.test(name)) { const b = names.indexOf('handr'), h = new V3().setFromMatrixPosition(inv[b].clone().invert()).applyMatrix4(T); weapon(soup, name === 'skelwar' ? 'great' : 'dao', h, b); }
+  if (d.paint) for (let i = 0; i < soup.n; i++) { const c = d.paint({ x: soup.p[i * 3], y: soup.p[i * 3 + 1], z: soup.p[i * 3 + 2] }, soup.c.slice(i * 4, i * 4 + 3)); for (let k = 0; k < 3; k++) soup.c[i * 4 + k] = c[k]; }
+  if (/^p_/.test(name)) decorate(soup, d, names, (b) => new V3().setFromMatrixPosition(inv[b].clone().invert()).applyMatrix4(T));
   const m = await finish(soup, d.lod || 2000); console.log(name, '삼각형', m.nt, '점', m.nv, '뼈', all.length, '프레임', an.frames.length, Object.keys(an.meta).join());
   save(name, pack({ bones: names, clips: an.meta, frames: an.frames.length, h: d.h }, { pos: m.pos, nor: m.nor, col: m.col, si: m.si, sw: m.sw, idx: m.idx, anim: packAnim(an.frames, all.length) }));
 }
 try {
   if (!want || want.includes('anim')) for (const [n, f, cl] of [['anim_w', QW + 'Witch.glb', CLIPS], ['anim_m', QM + 'Farmer.glb', CLIPS.filter((c) => ['idle', 'talk', 'run', 'walk', 'death', 'hit', 'air', 'slam', 'sliceH', 'chop', 'sit', 'cheer', 'raise', 'lie'].includes(c[0]))]]) { const a = await humanAnim(f, cl); const g = await get(f); const N = {}; g.scene.traverse((o) => { if (o.isBone) N[o.name] = o; }); console.log(n, a.frames.length, JSON.stringify(Object.fromEntries(Object.entries(a.meta).map(([k, v]) => [k, v.d])))); save(n, pack({ bones: BONES, clips: a.meta, frames: a.frames.length, hand: wp(N.HandR).toArray(), handL: wp(N.HandL).toArray() }, { anim: packAnim(a.frames, BONES.length) })); }
-  for (const [n, d] of Object.entries(W)) { if (want && !want.includes(n) && !want.includes('people')) continue; const s = await human(d); const m = await finish(s, d.lod || 0); console.log(n, '삼각형', m.nt, '점', m.nv); save(n, pack({ rig: d.men ? 'anim_m' : 'anim_w', h: 1.85 }, { pos: m.pos, nor: m.nor, col: m.col, si: m.si, sw: m.sw, idx: m.idx })); }
+  for (const [n, d] of Object.entries(W)) { if (want && !want.includes(n) && !want.includes('people') && !(want.includes('sects') && n.startsWith('s_'))) continue; const s = await human(d); const m = await finish(s, d.lod || 0); console.log(n, '삼각형', m.nt, '점', m.nv); save(n, pack({ rig: d.men ? 'anim_m' : 'anim_w', h: 1.85 }, { pos: m.pos, nor: m.nor, col: m.col, si: m.si, sw: m.sw, idx: m.idx })); }
   if (!want || want.includes('weapons')) for (const k of Object.keys(WEAPONS)) { const s = new Soup(); weapon(s, k, new V3(0.085, 0.035, 0), 0); const m = await finish(s, 0, 30); save('w_' + k, pack({}, { pos: m.pos, nor: m.nor, col: m.col, idx: m.idx })); }
-  for (const [n, d] of Object.entries(BEAST)) if (!want || want.includes(n) || want.includes('beasts')) { try { await beast(n, d); } catch (e) { console.log('실패', n, e.message, e.stack?.slice(0, 300)); } }
+  for (const [n, d] of Object.entries(BEAST)) if (!want || want.includes(n) || want.includes('beasts') || want.includes('pets') && n in PETS) { try { await beast(n, d); } catch (e) { console.log('실패', n, e.message, e.stack?.slice(0, 300)); } }
 } catch (e) { console.log('오류', e.message, e.stack?.slice(0, 800)); }
 window.__ready = 1;

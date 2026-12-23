@@ -1,19 +1,26 @@
-// 자동 조작: 사람처럼 가까운 적에게 붙어 베고, 무공과 그릇을 되는 대로 쓴다. 시험과 자동 사냥에 함께 쓴다.
+// 자동 조작: 사람처럼 가까운 적에게 붙어 베고, 무공과 그릇을 되는 대로 쓰고, 할 일을 따라간다. 시험과 자동 사냥에 함께 쓴다.
 import { World, Game } from './world.js';
-import { QUESTS, NPCS } from './data.js';
+import { NPCS } from './data.js'; import { forge, upRate } from './forge.js';
+const hyp = Math.hypot;
 export function botInput(w, o = {}) {
-  const P = w.P, g = w.g, h = g.hero, I = { mx: 0, mz: 0 }; const go = (x, z, stop = 0) => { const dx = x - P.x, dz = z - P.z, d = Math.hypot(dx, dz); if (d > stop) { I.mx = dx / d; I.mz = dz / d; } return d; };
+  const P = w.P, g = w.g, h = g.hero, A = o.set || g.auto, I = { mx: 0, mz: 0 }; const go = (x, z, stop = 0) => { const dx = x - P.x, dz = z - P.z, d = hyp(dx, dz); if (d > stop) { I.mx = dx / d; I.mz = dz / d; } return d; };
   const danger = w.areas.find((a) => a.team === 'f' && a.delay > 0 && a.delay < 0.45 && w.inside(a, P.x, P.z, 0.5)); if (danger && P.dcd <= 0 && (o.skill ?? 0.7) > g.rng()) { I.dash = true; const a = Math.atan2(P.x - danger.x, P.z - danger.z) + (danger.shape === 'circle' ? 0 : 1.5); I.mx = Math.sin(a); I.mz = Math.cos(a); return I; }
-  let b = null, bd = 60; for (const f of w.foes) if (f.st !== 'dead') { const d = Math.hypot(f.x - P.x, f.z - P.z) - (f.boss ? 6 : 0); if (d < bd) { bd = d; b = f; } } const q = g.q; if (h.hp < h.maxHp * 0.35) I.potion = true;
-  if (q.t === 'fate' && q.zone === w.id && bd > 5) { const f = w.fates.filter((x) => !x.open).sort((a, c) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(c.x - P.x, c.z - P.z))[0]; if (f && go(f.x, f.z, 1.5) < 2.4) I.use = true; return I; }
-  if (b) { const d = go(b.x, b.z, h.reach * 0.7); if (d < h.reach + 1.2) I.atk = true; let n = 0; for (const f of w.foes) if (f.st !== 'dead' && Math.hypot(f.x - P.x, f.z - P.z) < 8) n++; if (n > 5 || b.boss && bd < 6) { for (let i = 0; i < 4; i++) { const s = h.slots[i]; if (s && !(P.cd[s] > 0) && h.mp > 40) { I.skill = i; break; } } if (g.bowl.full) I.pour = true; if (P.gauge >= 100) I.burst = true; } } return I;
-}
-export function playThrough(seed, { dt = 1 / 20, limit = 60 * 60 } = {}) {
-  const g = new Game(seed), log = []; let w = new World(g, 'town'), t = 0, deaths = 0, bad = 0, t0 = 0, peak = 0; const choose = (of) => { if (of) { const o = of[0]; if (o.kind === 'pill') g.hero.drink({ f: { atk: 0.09 } }, g.rng); else w.take(o); } };
-  while (t < limit && QUESTS[g.quest].t !== 'free') { const q = g.q;
-    if (q.t === 'talk') { if (w.id !== 'town') w = new World(g, 'town'); const n = NPCS[q.npc]; w.P.x = n.x; w.P.z = n.z + 2; for (const s of ['weapon', 'armor', 'neck', 'ring']) while (g.hero.gear[s]?.up < 6 && g.hero.upgrade(s)); while (g.hero.potions < 6 && g.hero.gold > 40) { g.hero.gold -= 12; g.hero.potions++; } const e = []; g.complete(e); t += 25; continue; }
+  const q = g.q, here = A.story && q.zone === w.id; let n = 0, b = null, bd = 60; for (const f of w.foes) if (f.st !== 'dead') { const l = hyp(f.x - P.x, f.z - P.z); if (l < 8) n++; const d = l - (f.boss ? 6 : 0) - (here && w.ward && f.tg === w.ward ? 5 : 0); if (d < bd) { bd = d; b = f; } } if (h.hp < h.maxHp * A.potion) I.potion = true;
+  const near = (l) => l.reduce((m, x) => (!m || hyp(x.x - P.x, x.z - P.z) < hyp(m.x - P.x, m.z - P.z) ? x : m), null);
+  if (here) {
+    if (q.t === 'fate' && bd > 5) { const f = near(w.fates.filter((x) => !x.open)); if (f) { if (go(f.x, f.z, 1.5) < 2.4) I.use = true; return I; } }
+    if (q.t === 'gather' && n < 9) { const i = near(w.items); if (i) { go(i.x, i.z); if (n) I.atk = false; return fight(w, I, n, null, A); } }
+    if ((q.t === 'hunt' || q.t === 'flags') && w.marks.length) { const m = near(w.marks); if (hyp(m.x - P.x, m.z - P.z) > 9 && bd > 3) { go(m.x, m.z); return fight(w, I, n, b, A); } if (hyp(m.x - P.x, m.z - P.z) <= 9) b = m; }
+    if (w.ward) { const d = hyp(w.ward.x - P.x, w.ward.z - P.z); if (d > 11 || (!b || bd > 14)) { if (d > 3) go(w.ward.x, w.ward.z); return fight(w, I, n, null, A); } } }
+  if (b) { const d = go(b.x, b.z, h.reach * 0.7); if (d < h.reach + 1.2) I.atk = true; } return fight(w, I, n, b, A); }
+function fight(w, I, n, b, A) { const P = w.P, g = w.g, h = g.hero; if (n > 5 || (b && (b.boss || b.named) && hyp(b.x - P.x, b.z - P.z) < 9)) { const cur = (id) => (id && h.skills[id] && !A.off.includes(id) && !(P.cd[id] > 0)); for (let i = h.slots.length - 1; i >= 0; i--) if (cur(h.slots[i]) && h.mp > 52 - i * 2) { I.skill = i; break; } if (A.pour && g.bowl.full) I.pour = true; if (A.burst && P.gauge >= 100) I.burst = true; } return I; }
+/** 마을에서 하는 살림: 강화와 약 */
+export function chores(g) { const h = g.hero; for (const s in h.gear) for (let i = 0; i < 20 && h.gear[s].up < 8 && upRate(h.gear[s]) >= 0.8; i++) if (!forge(h, h.gear[s], g.rng)) break; while (h.potions < 8 && h.gold > 400) { h.gold -= 12; h.potions++; } }
+export function playThrough(seed, { sect = 'gaebang', dt = 1 / 20, limit = 60 * 60, start = 0, stop = 99 } = {}) {
+  const g = new Game(seed, sect), log = []; let w = new World(g, 'town'), t = 0, deaths = 0, bad = 0, t0 = 0, peak = 0, fails = 0; const choose = (of) => { if (of) { const o = of[0]; if (o.kind === 'pill') g.hero.drink({ f: { atk: 0.09 } }, g.rng); else w.take(o); } };
+  while (t < limit && !g.done && g.quest < stop) { const q = g.q;
+    if (q.t === 'talk') { if (w.id !== 'town') w = new World(g, 'town'); const n = NPCS[q.npc]; w.P.x = n.x; w.P.z = n.z + 2; chores(g); g.complete([]); w.muster(); t += 25; continue; }
     if (w.id !== q.zone) { w = new World(g, q.zone); t += 8; } w.syncQuest(); if (g.q !== q) continue; if (q.t === 'boss' && !w.boss) w.callBoss();
-    const I = botInput(w); if (I.use) { const n = w.near(); if (n?.t === 'fate') choose(w.openFate(n.f)); } w.step(dt, I); t += dt; peak = Math.max(peak, w.foes.length); if (!isFinite(w.P.x + g.hero.hp) || w.foes.some((f) => !isFinite(f.x + f.hp))) bad++;
-    if (w.P.dead) { deaths++; w.revive(); t += 10; } w.ev.length = 0; if (g.q !== q) { log.push([q.n.slice(0, 12), q.zone, Math.round(t - t0) + 's', 'lv' + g.hero.lv, 'k' + g.hero.kills, 'd' + deaths]); t0 = t; } }
-  return { done: QUESTS[g.quest].t === 'free', t: Math.round(t), deaths, bad, peak, lv: g.hero.lv, recipes: g.hero.recipes, log: [...log, { t: Math.round(t), deaths, peak, lv: g.hero.lv, recipes: g.hero.recipes, best: w.best }] };
-}
+    const I = botInput(w); if (I.use) { const n = w.near(); if (n?.t === 'fate') choose(w.openFate(n.f)); } w.step(dt, I); t += dt; peak = Math.max(peak, w.foes.length); if (!isFinite(w.P.x + g.hero.hp + g.hero.gold) || w.foes.some((f) => !isFinite(f.x + f.hp))) bad++;
+    for (const e of w.ev) if (e.k === 'fail') fails++; if (w.P.dead) { deaths++; w.revive(); t += 10; } w.ev.length = 0; if (g.q !== q) { log.push([q.t, q.zone, Math.round(t - t0) + 's', 'lv' + g.hero.lv, 'k' + g.hero.kills, 'd' + deaths].join(' ')); t0 = t; if (q.t === 'boss') w.take(g.hero.offer('book', g.rng, w.lv)[0]); } }
+  return { done: g.done, t: Math.round(t), deaths, fails, bad, peak, lv: g.hero.lv, gold: g.hero.gold, stones: g.hero.stones, recipes: g.hero.recipes, best: w.best, quest: g.quest, log }; }
