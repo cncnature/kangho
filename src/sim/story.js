@@ -1,5 +1,6 @@
 // 열네 문파의 시나리오. 한 줄 글로 적고 parse 가 할 일 목록으로 바꾼다.
 // T 말걸기 / K 소탕 / F 기연 / G 줍기 / H 현상범 / D 지키기 / E 호위 / U 비무 / W 거점 빼앗기 / B 두목.   "누구: 말" 은 시작할 때, ">누구: 말" 은 끝낼 때.
+import { LVS } from './data.js'; import { xpFor } from './hero.js'; import { MORE } from './more/index.js';
 const TXT = {
 hwasan: `
 # 꽃이 피지 않는 산
@@ -866,16 +867,25 @@ me: 매일 새로 보고 싶었습니다, 언니.
 >me: 언니는 늘 작은 쪽을 가져갔지요. 기억났습니다.
 >nar: 능설화의 수첩 마지막 장. '오늘은 아무것도 잊지 않았다.'
 ` };
-const LINE = /^(>?)([a-z_0-9]+): (.+)$/;
+const LINE = /^(>?)([a-z_0-9]+): (.+)$/, KIND = { T: 'talk', K: 'kill', F: 'fate', G: 'gather', H: 'hunt', D: 'guard', E: 'escort', W: 'flags', B: 'boss', C: 'combo' };
+const WT = { T: 25, K: 95, F: 70, G: 75, H: 95, D: 85, E: 95, W: 120, B: 240, C: 80 };
+/** 장마다 적의 세기. 1부는 LVS, 그 뒤로는 장마다 두 단쯤 오른다 */
+export const chLv = (c) => LVS[c] ?? Math.round(24 + (c - 5) * 2.2);
+const xpN = (c, t) => Math.round(c < 6 ? WT[t] * (1 + c * 1.55) * (1 + c * 0.45) : WT[t] / 95 * xpFor(chLv(c)) * 0.12);
+/** 수를 적지 않은 할 일은 장에 맞춰 정한다 */
+const auto = (t, c) => ({ K: 170 + c * 5, F: 2, G: 6, H: 3 + (c > 17), D: 45 + c, C: 150 + c * 12 })[t];
+/** 글을 할 일 목록으로 바꾼다. "## 제목"은 부, "# 제목"은 장이다 */
 export function parse(txt) {
-  const out = []; let ch = -1, title = '', last = null; const xpN = (c, t) => Math.round({ T: 25, K: 95, F: 70, G: 75, H: 95, D: 85, E: 95, U: 110, W: 120, B: 240 }[t] * (1 + c * 1.55) * (1 + c * 0.45));
-  for (const raw of txt.trim().split('\n')) { const l = raw.trim(); if (!l) continue; if (l[0] === '#') { ch++; title = l.slice(2); continue; } const m = LINE.exec(l); if (m) { (m[1] ? (last.end ??= []) : (last.say ??= [])).push([m[2], m[3]]); continue; }
-    const t = l[0], [a, name, x] = l.slice(2).split('|'), [zone, n] = a.split(' '); const q = { t: { T: 'talk', K: 'kill', F: 'fate', G: 'gather', H: 'hunt', D: 'guard', E: 'escort', W: 'flags', B: 'boss' }[t], n: name, ch, title, xp: xpN(ch, t) };
-    if (t === 'T') { q.npc = zone; for (const g of (x || '').split(',').filter(Boolean)) if (g[0] === 's' && g.length === 2) (q.give ??= {}).s = +g[1]; else q.hero = g.split(':')[1]; } else if (t === 'W') { q.zone = 'war'; q.c = +zone; } else { q.zone = zone; if (n) q.c = +n; if (x) q.what = x; if (t === 'E') q.c = 100; }
+  const out = [], acts = []; let ch = -1, act = -1, title = '', last = null;
+  for (const raw of txt.trim().split('\n')) { const l = raw.trim(); if (!l) continue; if (l.startsWith('## ')) { if (last) last.last = 1; act++; acts.push(l.slice(3)); continue; } if (l[0] === '#') { ch++; title = l.slice(2); continue; } const m = LINE.exec(l); if (m) { (m[1] ? (last.end ??= []) : (last.say ??= [])).push([m[2], m[3]]); continue; }
+    const t = l[0], [a, name, x] = l.slice(2).split('|'), [zb, n] = a.split(' '), [zone, boss] = zb.split(':'); if (!KIND[t] || !name) throw new Error('읽을 수 없는 줄: ' + l); const q = { t: KIND[t], n: name, ch, act, title, xp: xpN(ch, t) };
+    if (t === 'T') { q.npc = zone; for (const g of (x || '').split(',').filter(Boolean)) if (g[0] === 's' && g.length === 2) (q.give ??= {}).s = +g[1]; else q.hero = g.split(':')[1]; } else if (t === 'W') { q.zone = 'war'; q.c = +zone; } else { q.zone = zone; const c = +n || (t === 'C' && zone === 'war' ? 90 + ch * 4 : auto(t, ch)); if (c) q.c = c; if (boss) q.boss = boss; if (x) q.what = x; if (t === 'E') q.c = 100; }
     if (ch === 0 && t === 'T') q.start = 1; out.push(q); last = q; }
-  out.at(-1).final = 1; out.push({ t: 'free', n: '천하제일. 자유롭게 강호 누비기', ch: ch, title: '강호 유람', xp: 0 }); return out;
+  last.last = last.final = 1; out.push({ t: 'free', n: '천하제일. 자유롭게 강호 누비기', ch, act, title: '강호 유람', xp: 0 }); return [out, acts];
 }
-export const STORY = Object.fromEntries(Object.entries(TXT).map(([k, v]) => [k, parse(v)]));
+const ALLTXT = Object.fromEntries(Object.entries(TXT).map(([k, v]) => { const [, one, rest] = /^\s*1: (.+)\n([\s\S]*)$/.exec(MORE[k]) ?? [0, '1부', '']; return [k, parse(`## ${one}\n${v}\n${rest}`)]; }));
+export const STORY = Object.fromEntries(Object.entries(ALLTXT).map(([k, [q]]) => [k, q]));
+/** 부의 제목 */
+export const ACTS = Object.fromEntries(Object.entries(ALLTXT).map(([k, [, a]]) => [k, a]));
 /** 문파마다 사냥터를 도는 순서 */
 export const ROUTE = Object.fromEntries(Object.entries(STORY).map(([k, q]) => [k, [...new Set(q.map((x) => x.zone).filter(Boolean))]]));
-export const CHAPTERS = Object.fromEntries(Object.entries(STORY).map(([k, q]) => [k, [...new Set(q.filter((x) => x.t !== 'free').map((x) => x.title))]]));

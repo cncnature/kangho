@@ -1,5 +1,5 @@
 // 영웅과 신수: 명부, 뽑기, 각성. 뽑기는 게임 안의 엽전으로만 한다.
-import { SECTS } from './sects.js';
+import { SECTS } from './sects.js'; import { FOES } from './data.js';
 const A = (s) => ({ cone: { r: 2.8 }, far: { r: 11, ranged: 1 } })[s];
 const kind = { fan: 'far', flute: 'far', whisk: 'far' }, SP = 7.4;
 export const HEROES = {};
@@ -8,6 +8,9 @@ const more = (id, n, t, m, e, c, star, sk, far, d) => { HEROES[id] = { n, t, m, 
 more('seolha', '설하', '빙설문의 검객', 'seolha', 'blade', 0x8fd0ff, 3, 'heavy2', 0, '찬 눈 아래 뜨거운 의리'); more('yeonhwa', '연화', '떠돌이 도사', 'yeonhwa', 'fire', 0xc08aff, 3, 'sun2', 1, '부적값은 언제나 외상');
 more('jeokwol', '적월', '흑건파 두목', 'jeokwol', 'fire', 0xff6a3a, 3, 'blood1', 0, '털 게 없으면 친구'); more('yahui', '야희', '살막주', 'yahui', 'venom', 0xb07aff, 4, 'shade2', 0, '발소리가 나기 시작한 살수'); more('gumiho', '아랑', '구미호', 'gumiho', 'fire', 0xff8ab0, 4, 'lotus1', 1, '천 년 만에 웃은 여우'); more('heukgyo', '흑교', '해적 여왕', 'heukgyo', 'blade', 0x4a9aff, 4, 'wave2', 0, '바다가 올 때까지 기다린 선장'); more('captain', '강하나', '시간 추적대장', 'captain', 'blade', 0xff5a8a, 4, 'cloud1', 0, '보고서는 늘 하루 늦는다');
 more('saran', '사란', '사막여제', 'saran', 'fire', 0xffc04a, 4, 'sun3', 0, '밤을 그리워한 여제'); more('baekgol', '백골 부인', '삼백 년 굶은 넋', 'baekgol', 'yin', 0xc8a8ff, 4, 'song2', 1, '이제는 배부른 귀신'); more('jinryeong', '진령', '황릉의 여제', 'jinryeong', 'fist', 0xffd25a, 5, 'monk3', 0, '천 년 만에 깬 꿈'); more('jeokryeon', '적련', '혈마', 'jeokryeon', 'fire', 0xff3a4a, 5, 'blood3', 0, '심장 대신 딸을 기억한 사람'); more('mukryeon', '묵련', '천마신교 좌호법', 'mukryeon', 'yin', 0xb8b0ff, 5, 'tai3', 0, '거스름돈까지 세는 언니'); more('cheonma', '설무연', '천마신교 교주', 'cheonma', 'yin', 0xff4a7a, 5, 'blood3', 0, '밥을 먹기 시작한 천마');
+/** 다른 문파의 고수와 겨루는 비무. 영웅과 같은 모습이다 */
+const MV = { fan: ['orbs', 'fan', 'beam'], flute: ['orbs', 'beam', 'graves'], whisk: ['orbs', 'graves', 'fan'], gauntlet: ['leap', 'graves', 'fan'] };
+for (const [id, s] of Object.entries(SECTS)) FOES['s_' + id] = { n: `${s.n} ${s.h}`, boss: 1, m: HEROES['s_' + id].m, e: s.e, hp: 330, atk: 2.75, sp: 5.8, r: 2.8, clip: HEROES['s_' + id].clip[0] === 'cast' ? 'spin' : 'slash', s: 1.18, moves: MV[s.w] ?? ['fan', 'leap', 'beam'] };
 export const PETS = {
   baekho: { n: '백호', star: 5, e: 'blade', c: 0xbfe4ff, b: { atk: 0.12, crit: 0.05 }, sk: 'heavy1', d: '서쪽 하늘을 지키는 흰 범' }, cheongryong: { n: '청룡', star: 5, e: 'yin', c: 0x5fe8d8, fly: 1.3, b: { area: 0.12, mpr: 0.3 }, sk: 'cloud3', d: '비를 부르는 푸른 용' }, jujak: { n: '주작', star: 5, e: 'fire', c: 0xff7a3a, fly: 1.4, b: { atk: 0.08, haste: 0.08, burn: 0.12 }, sk: 'sun3', d: '스스로 타올라 되살아나는 새' }, hyeonmu: { n: '현무', star: 5, e: 'fist', c: 0x6fe0b0, b: { hp: 0.18, guard: 0.10 }, sk: 'monk2', s: 0.9, d: '거북 등에 뱀을 업은 북쪽의 신' },
   girin: { n: '기린', star: 4, e: 'fist', c: 0xffd25a, b: { hp: 0.08, gold: 0.3 }, sk: 'lotus2', s: 0.85, d: '어진 이 앞에만 나타난다' }, haetae: { n: '해태', star: 4, e: 'fire', c: 0x5fb8e8, b: { def: 0.25, thorns: 1.2 }, sk: 'seven2', d: '옳고 그름을 뿔로 가린다' }, gumiho: { n: '아기 구미호', star: 4, e: 'fire', c: 0xff9ac0, b: { crit: 0.08, leech: 0.01 }, sk: 'lotus1', d: '꼬리 아홉, 겁도 아홉' }, samjoko: { n: '삼족오', star: 4, e: 'fire', c: 0xffc23a, fly: 1.3, b: { critd: 0.25, bolt: 0.10 }, sk: 'sun1', d: '해 속에 사는 세 발 까마귀' },

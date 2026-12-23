@@ -1,5 +1,5 @@
 // 이어지는 상태 (저장 대상): 문파, 성장, 영웅과 신수, 이야기 진행
-import { LVS } from './data.js'; import { SECTS } from './sects.js'; import { STORY, ROUTE } from './story.js';
+import { LVS } from './data.js'; import { SECTS } from './sects.js'; import { STORY, ROUTE, chLv } from './story.js';
 import { Bowl } from './bowl.js'; import { Hero, makeItem } from './hero.js'; import { HEROES, PETS, heroMul, petMul, gain, MAXSTAR } from './roster.js'; import { stock, STOCK_T, REFRESH } from './forge.js';
 export const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const SEED = 100000; // 처음 쥐여 주는 엽전
@@ -9,9 +9,11 @@ export class Game {
   get quests() { return STORY[this.sect]; } get q() { return this.quests[this.quest]; } get route() { return ROUTE[this.sect]; } get weapon() { return SECTS[this.sect].w; } get done() { return this.q.t === 'free'; }
   sectSkills() { return SECTS[this.sect].sk; }
   /** 이야기 순서에 따라 사냥터의 세기가 정해진다. 결말 뒤에는 모든 곳이 세진다 */
-  zoneLv(id) { const i = this.route.indexOf(id), b = LVS[i] ?? LVS[5]; return this.done ? 24 + this.tier * 4 : b; }
+  zoneLv(id) { if (this.done) return Math.max(chLv(this.q.ch), this.hero.lv - 3) + this.tier * 4; const q = this.q; return q.act ? Math.max(chLv(q.ch), this.hero.lv - 4) : LVS[this.route.indexOf(id)] ?? LVS[5]; }
+  /** 지금이 몇 부인가 (0부터) */
+  get act() { return this.q.act; }
   /** 지금 갈 수 있는 곳 */
-  opened() { if (this.done) return null; const s = new Set(); for (let i = 0; i <= this.quest; i++) if (this.quests[i].zone) s.add(this.quests[i].zone); return s; }
+  opened() { if (this.done || this.q.act) return null; const s = new Set(); for (let i = 0; i <= this.quest; i++) if (this.quests[i].zone) s.add(this.quests[i].zone); return s; }
   can(id) { const o = this.opened(); return !o || o.has(id); }
   /** 함께 다니는 영웅과 신수가 주는 힘 */
   fit() { const b = []; for (const id of this.team) if (id) { const d = HEROES[id]; b.push({ atk: 0.02 * (d.star - 2) * (1 + (this.heroes[id] || 0) * 0.2) }); } if (this.pet) { const k = petMul(this.pets[this.pet] || 0), o = PETS[this.pet].b, r = {}; for (const i in o) r[i] = o[i] * k; b.push(r); } b.push({ atk: 0.004 * Object.keys(this.heroes).length, hp: 0.006 * Object.keys(this.pets).length }); this.hero.buffs = b; this.hero.calc(); }
@@ -25,7 +27,7 @@ export class Game {
   /** 할 일 한 단계를 마친다 */
   complete(ev) {
     const q = this.q, h = this.hero; if (q.give?.s) h.learn(this.sectSkills()[q.give.s - 1]); if (q.start) h.loot(makeItem(1, () => 0, { slot: 'weapon', type: this.weapon, min: 1 }), true); let join = null; if (q.hero) { join = q.hero; gain(this, 'hero', join); }
-    const up = h.gain(q.xp), pay = Math.round(q.xp * 1.6 + (q.t === 'talk' ? 0 : 60)); h.gold += pay; if (q.t !== 'talk') h.stones += q.t === 'boss' ? 6 : 2; this.quest = Math.min(this.quests.length - 1, this.quest + 1); this.count = 0; if (this.done) this.shelf = null; ev.push({ k: 'quest', done: q, next: this.q, up, pay, join }); if (up) ev.push({ k: 'level', up }); }
+    const up = h.gain(q.xp), pay = Math.round(q.xp * 1.6 + (q.t === 'talk' ? 0 : 60)); h.gold += pay; if (q.t !== 'talk') h.stones += q.t === 'boss' ? 6 : 2; this.quest = Math.min(this.quests.length - 1, this.quest + 1); this.count = 0; if (this.done) this.shelf = null; if (q.last) { this.tier = 0; this.free.hero = (this.free.hero || 0) + 1; this.free.pet = (this.free.pet || 0) + 1; h.stones += 30; h.loot(makeItem(chLv(q.ch) + 4, this.rng, { slot: 'weapon', type: this.weapon, min: 4 })); h.loot(makeItem(chLv(q.ch) + 4, this.rng, { slot: 'armor', min: 3 })); ev.push({ k: 'act', n: q.act + 1 }); } ev.push({ k: 'quest', done: q, next: this.q, up, pay, join }); if (up) ev.push({ k: 'level', up }); }
 }
 /** 첫 판(개방 이야기 하나뿐이던 때)의 저장을 옮긴다 */
 function migrate(d) { const heroes = {}; for (const a of d.allies || []) heroes[a] = 0; const team = [...(d.allies || []), null, null].slice(0, 2); return { ...d, v: 2, sect: 'gaebang', quest: d.quest >= 17 ? d.quest + 2 : d.quest, count: 0, heroes, team }; }

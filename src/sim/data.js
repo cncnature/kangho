@@ -5,8 +5,8 @@ export const ELEM = {
   fire: { n: '화', k: '화기', c: 0xff7a3a, adj: '불타는' }, yin: { n: '음', k: '음기', c: 0xc79bff, adj: '서늘한' } };
 export const ELEMS = Object.keys(ELEM);
 
-export const REALMS = [[1, '걸인'], [3, '삼류'], [6, '이류'], [10, '일류'], [14, '절정'], [18, '초절정'], [22, '화경'], [26, '천하제일'], [32, '현경'], [40, '생사경']];
-export const MAXLV = 50, MAXSK = 10;
+export const REALMS = [[1, '걸인'], [3, '삼류'], [6, '이류'], [10, '일류'], [14, '절정'], [18, '초절정'], [22, '화경'], [26, '천하제일'], [32, '현경'], [40, '생사경'], [50, '조화경'], [60, '무극경'], [72, '신화경'], [85, '천외천']];
+export const MAXLV = 99, MAXSK = 10;
 /** 장마다 사냥터 단계 */
 export const LVS = [1, 5, 10, 15, 19, 23];
 
@@ -50,6 +50,7 @@ export const FOES = {
   jinryeong: { n: '황릉의 여제 진령', boss: 1, e: 'fist', hp: 360, atk: 2.85, sp: 4.8, r: 3.2, clip: 'spin', s: 1.32, moves: ['beam', 'graves', 'orbs', 'call'] }, jeokryeon: { n: '혈마 적련', boss: 1, e: 'fire', hp: 370, atk: 2.9, sp: 5.8, r: 3.2, clip: 'sliceH', s: 1.3, moves: ['orbs', 'fan', 'leap', 'graves'] }, mukryeon: { n: '좌호법 묵련', boss: 1, e: 'yin', hp: 420, atk: 3.0, sp: 5.8, r: 3.1, clip: 'slash', s: 1.3, moves: ['fan', 'beam', 'leap', 'call'] },
   jeokwol: { n: '흑건파 두목 적월', boss: 1, e: 'fire', hp: 265, atk: 2.70, sp: 5.4, r: 2.6, clip: 'slash', s: 1.25, moves: ['fan', 'leap', 'call'] }, baekgol: { n: '백골 부인', boss: 1, e: 'yin', hp: 309, atk: 2.70, sp: 4.6, r: 2.8, clip: 'spin', s: 1.3, moves: ['orbs', 'graves', 'call'] },
   gumiho: { n: '구미호 아랑', boss: 1, e: 'fire', hp: 354, atk: 2.84, sp: 6.0, r: 2.8, clip: 'sliceD', s: 1.25, moves: ['orbs', 'leap', 'fan'] }, captain: { n: '시간 추적대장 강하나', boss: 1, e: 'blade', hp: 398, atk: 2.97, sp: 5.6, r: 3.0, clip: 'spin', s: 1.25, moves: ['beam', 'leap', 'call'] }, cheonma: { n: '천마신교 천마 설무연', boss: 1, e: 'yin', hp: 575, atk: 3.24, sp: 5.8, r: 3.2, clip: 'slash', s: 1.35, moves: ['fan', 'orbs', 'graves', 'beam', 'leap'] } };
+FOES.jincheonma = { ...FOES.cheonma, n: '천마신교 진천마', m: 'cheonma', e: 'fire', hp: 640, atk: 3.4, s: 1.55 };
 
 export const ZONES = {
   town: { n: '버들골', sub: '강호에서 가장 가난한 마을', lv: 0, R: 34, safe: 1, theme: 'town' },
