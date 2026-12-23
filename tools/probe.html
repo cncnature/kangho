@@ -1,0 +1,6 @@
+<script type="module">
+import * as THREE from 'three'; import { load } from './bakelib.js';
+const g=await load('quaternius-showcase/public/glb/modular_women/Suit.glb'); g.scene.updateMatrixWorld(true);
+g.scene.traverse(m=>{ if(!m.isSkinnedMesh||!/Body/.test(m.name))return; const p=new THREE.Vector3().fromBufferAttribute(m.geometry.attributes.position,5); const a=p.toArray(); m.applyBoneTransform(5,p); const b=p.toArray(); p.applyMatrix4(m.matrixWorld); console.log(m.name,a,b,p.toArray(), m.matrixWorld.elements.map(x=>+x.toFixed(3)).join(), m.skeleton.bones.length, m.geometry.attributes.skinWeight.constructor.name, m.geometry.attributes.skinWeight.normalized, [0,1,2,3].map(k=>m.geometry.attributes.skinWeight.getComponent(5,k)).join()) });
+window.__ready=1;
+</script>

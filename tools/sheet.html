@@ -1,0 +1,14 @@
+<body style="margin:0"><script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+const q = new URLSearchParams(location.search); const list = q.get('m').split(','); const cols = +q.get('c') || 8;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); r.autoClear = true; r.setScissorTest(true);
+const G = new GLTFLoader(), F = new FBXLoader(); const E = '/tools/ext/';
+const rows = Math.ceil(list.length / cols), w = innerWidth / cols, h = innerHeight / rows;
+for (let i = 0; i < list.length; i++) { const u = E + list[i]; let o; try { o = u.endsWith('fbx') ? await F.loadAsync(u) : (await G.loadAsync(u)).scene; } catch (e) { console.log('fail', u, e.message); continue; }
+  const s = new THREE.Scene(); s.background = new THREE.Color(0x8899aa); s.add(new THREE.HemisphereLight(0xffffff, 0x888888, 2.5)); const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(2, 4, 5); s.add(d); s.add(o); o.updateMatrixWorld(true);
+  const bx = new THREE.Box3(); o.traverse((m) => { if (m.isMesh) { if (m.isSkinnedMesh) m.computeBoundingBox(); else m.geometry.computeBoundingBox(); bx.union((m.isSkinnedMesh ? m.boundingBox : m.geometry.boundingBox).clone().applyMatrix4(m.matrixWorld)); } });
+  const c = bx.getCenter(new THREE.Vector3()), z = bx.getSize(new THREE.Vector3()); if (i < 40) console.log(list[i].split('/').pop(), z.toArray().map((x) => x.toFixed(2)).join('x'), 'anims', (o.animations || []).map((a) => a.name.split('|').pop()).join(' '));
+  const R = Math.max(z.x, z.y, z.z) * 0.62; const cam = new THREE.OrthographicCamera(-R * w / h, R * w / h, R, -R, -1000, 5000); cam.position.copy(c).add(new THREE.Vector3(.35, .2, 1)); cam.lookAt(c);
+  r.setViewport((i % cols) * w, innerHeight - h * (1 + (i / cols | 0)), w, h); r.setScissor((i % cols) * w, innerHeight - h * (1 + (i / cols | 0)), w, h); r.render(s, cam); }
+window.__ready = 1;
+</script>

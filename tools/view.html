@@ -1,0 +1,10 @@
+<body style="margin:0"><script type="module">
+import * as THREE from 'three'; import { unpack, Anim, Pose, Crowd, geometry } from '/src/gfx/crowd.js';
+const q = new URLSearchParams(location.search), list = q.get('m').split(','), clips = (q.get('clip') || 'idle').split(','), at = +(q.get('t') || .4), yaw = +(q.get('yaw') || .35);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x9db4c4); s.add(new THREE.HemisphereLight(0xdfeeff, 0x9a8a70, 1.6)); const d = new THREE.DirectionalLight(0xfff0d8, 3.2); d.position.set(3, 6, 6); s.add(d);
+const bin = async (n) => unpack(await (await fetch('/m/' + n + '.bin')).arrayBuffer()); const rigs = {};
+const cols = +(q.get('c') || 7), sp = +(q.get('sp') || 1.7), rh = +(q.get('rh') || 2.3), n = list.length * clips.length, rows = Math.ceil(n / cols); let i = 0;
+for (const m of list) for (const c of clips) { const b = await bin(m); const rig = b.head.rig ? (rigs[b.head.rig] ??= new Anim(await bin(b.head.rig))) : new Anim(b); const cr = new Crowd(geometry(b.a), rig, 1); const p = new Pose(rig).play(c); p.t = at; cr.begin(); cr.add((i % cols - (cols - 1) / 2) * sp, (rows - 1 - (i / cols | 0)) * rh, 0, yaw, p, 1, 0, 0, 0); cr.end(); s.add(cr.mesh); i++; }
+const H = rows * rh, asp = innerWidth / innerHeight, hh = Math.max(H / 2 * 1.04, cols * sp / 2 / asp); const cam = new THREE.OrthographicCamera(-hh * asp, hh * asp, hh, -hh, -50, 50); cam.position.set(0, H / 2 - .1 + .6, 5); cam.lookAt(0, H / 2 - .1, 0); r.render(s, cam); console.log('programs', r.info.programs.length, 'err', r.getContext().getError()); window.__ready = 1;
+</script>

@@ -1,0 +1,1 @@
+{"name":"dongnyang-musou","private":true,"version":"0.1.0","type":"module","description":"동냥무쌍: 거지에서 천하제일까지","scripts":{"dev":"vite","build":"vite build","test":"node --test test/*.test.js"},"dependencies":{"three":"^0.186.1"},"devDependencies":{"meshoptimizer":"^1.3.0","playwright-core":"^1.66.1","vite":"^8.4.5"}}

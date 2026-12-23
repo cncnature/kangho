@@ -1,0 +1,1 @@
+import fs from 'node:fs'; export default async ({ page }) => { fs.mkdirSync('public/p', { recursive: true }); const o = await page.evaluate(() => __img); let t = 0; for (const [n, d] of Object.entries(o)) { const b = Buffer.from(d.split(',')[1], 'base64'); t += b.length; fs.writeFileSync(`public/p/${n}.webp`, b); } console.log(Object.keys(o).length, t); };

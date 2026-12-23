@@ -1,0 +1,9 @@
+<body style="margin:0"><script type="module">
+import * as THREE from 'three'; import { unpack, Anim, Pose, Crowd, geometry } from '/src/gfx/crowd.js';
+const L = { hero0: 0, hero1: 0, hero2: 0, master: 0, smith: 0, healer: 0, inn: 0, granny: 0, seolha: 0, yeonhwa: 0, jeokwol: 0, baekgol: 0, gumiho: 0, captain: 0, cheonma: 0 }; const BG = { hero0: 0x8a7a5e, hero1: 0x4f7ba6, hero2: 0xb04a44, seolha: 0x7fb0d6, yeonhwa: 0x7a5ab0, inn: 0xb85a6c, healer: 0x6a9a78, smith: 0x8a5a3c, granny: 0x8f836e, master: 0x857550, jeokwol: 0x5a1a20, baekgol: 0x4a3a68, gumiho: 0xd888a0, captain: 0x3a4a68, cheonma: 0x3a1024 };
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(320, 384); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+const bin = async (n) => unpack(await (await fetch('/m/' + n + '.bin')).arrayBuffer()); const rigs = {}; window.__img = {};
+for (const n of Object.keys(L)) { const b = await bin(n), rig = rigs[b.head.rig] ??= new Anim(await bin(b.head.rig)); const s = new THREE.Scene(); s.background = new THREE.Color(BG[n]); s.add(new THREE.HemisphereLight(0xf2f6ff, 0xa08870, 1.7)); const d = new THREE.DirectionalLight(0xfff0d8, 3); d.position.set(2, 3, 5); s.add(d); const e = new THREE.DirectionalLight(0xaaccff, 1.6); e.position.set(-4, 2, -3); s.add(e);
+  const c = new Crowd(geometry(b.a), rig, 1); const p = new Pose(rig).play('idle'); p.t = .3; c.begin(); c.add(0, 0, 0, .42, p); c.end(); s.add(c.mesh); const cam = new THREE.PerspectiveCamera(24, 320 / 384, .1, 20); cam.position.set(0, 1.62, 2.15); cam.lookAt(0, 1.5, 0); r.render(s, cam); window.__img[n] = r.domElement.toDataURL('image/webp', .86); }
+window.__ready = 1;
+</script>
