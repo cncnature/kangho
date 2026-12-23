@@ -5,7 +5,7 @@ export { upCost };
 export const xpFor = (lv) => Math.round(22 * Math.pow(lv, 1.62) + 18 * lv);
 export const realmOf = (lv) => { let r = 0; REALMS.forEach(([l], i) => { if (lv >= l) r = i; }); return r; };
 const pick = (a, r) => a[Math.min(a.length - 1, Math.floor(r() * a.length))];
-let uid = 1; export const BAG = 60;
+let uid = 1; export const BAG = 60, BAR = 12; // 가방 칸, 무공 단축 칸
 export function makeItem(lv, r, { slot, min = 0, luck = 0, type, like } = {}) {
   slot ??= pick(['weapon', 'weapon', 'armor', 'armor', 'helm', 'boots', 'neck', 'ring'], r); const x = r() + luck; const q = Math.max(min, x > 1.18 ? 4 : x > 0.965 ? 3 : x > 0.83 ? 2 : x > 0.5 ? 1 : 0); const pw = (1 + lv * 0.42) * (1 + q * 0.17), nm = Math.min(5, q + (lv > 14 ? 1 : 0));
   const it = { id: uid++, slot, q, lv, up: 0, aff: {}, sock: Math.min(slot === 'weapon' || slot === 'armor' ? 3 : slot === 'helm' || slot === 'boots' ? 2 : 1, Math.max(0, q - 1) + (r() < 0.4 ? 1 : 0)), gems: [] };
@@ -36,9 +36,9 @@ export class Hero {
   equip(id) { const i = this.bag.findIndex((b) => b.id === id); if (i < 0) return; const [it] = this.bag.splice(i, 1), cur = this.wear(it); if (cur) this.bag.push(cur); }
   sell(id) { const i = this.bag.findIndex((b) => b.id === id); if (i < 0 || this.bag[i].lock) return 0; const [it] = this.bag.splice(i, 1); const p = price(it); for (const g of it.gems || []) addGem(this, g); this.gold += p; return p; }
   upgrade(slot, r = Math.random) { return forge(this, this.gear[slot], r) === 'ok'; }
-  learn(id) { if (this.skills[id]) this.skills[id] = Math.min(MAXSK, this.skills[id] + 1); else { this.skills[id] = 1; if (this.slots.length < 6) this.slots.push(id); } this.calc(); }
+  learn(id) { if (this.skills[id]) this.skills[id] = Math.min(MAXSK, this.skills[id] + 1); else { this.skills[id] = 1; if (this.slots.length < BAR) this.slots.push(id); } this.calc(); }
   drink(e, r) { let f = e.f; if (!f) { const x = r(); f = x < 0.12 ? { hp: -0.05 } : x < 0.4 ? { hp: 0.2 } : x < 0.7 ? { atk: 0.13 } : { atk: 0.08, hp: 0.08, mp: 0.08 }; } for (const k in f) this.perm[k] += f[k]; this.calc(); this.hp = this.maxHp; this.mp = this.maxMp; return f; }
   offer(kind, r, lv) { if (kind === 'book') { const p = Object.keys(SKILLS).filter((k) => (this.skills[k] || 0) < MAXSK && (this.skills[k] || !SKILLS[k].sect)).map((k) => [k, (this.skills[k] ? 1 : 0) + (r() - 0.5) * 1.7 - (SKILLS[k].sect ? 0.35 : 0)]).sort((a, b) => a[1] - b[1]); return p.slice(0, 3).map(([id]) => ({ kind, id })); } if (kind === 'pill') { const p = ELIXIRS.slice(); const o = []; while (o.length < 3) o.push({ kind, id: p.splice(Math.floor(r() * p.length), 1)[0].id }); return o; } return ['weapon', r() < 0.5 ? 'armor' : r() < 0.5 ? 'helm' : 'boots', r() < 0.5 ? 'neck' : 'ring'].map((slot) => ({ kind, item: makeItem(lv + 2, r, { slot, min: 2, luck: 0.12, like: SECTS[this.sect].w }) })); }
   save() { const { sect, lv, xp, gold, gear, bag, skills, slots, perm, potions, recipes, kills, stones, gems, keep } = this; return { sect, lv, xp, gold, gear, bag, skills, slots, perm, potions, recipes, kills, stones, gems, keep }; }
-  static load(d) { const h = new Hero(d.sect); Object.assign(h, d); for (const i of [...h.bag, ...Object.values(h.gear)]) { uid = Math.max(uid, i.id + 1); i.gems ??= []; i.sock ??= Math.max(0, i.q - 1); } h.hp = h.mp = undefined; h.calc(); h.hp = h.maxHp; h.mp = h.maxMp; return h; }
+  static load(d) { const h = new Hero(d.sect); Object.assign(h, d); for (const i of [...h.bag, ...Object.values(h.gear)]) { uid = Math.max(uid, i.id + 1); i.gems ??= []; i.sock ??= Math.max(0, i.q - 1); } for (const k in h.skills) if (h.slots.length < BAR && !h.slots.includes(k)) h.slots.push(k); /* 여섯 칸이던 때의 저장 */ h.hp = h.mp = undefined; h.calc(); h.hp = h.maxHp; h.mp = h.maxMp; return h; }
 }
