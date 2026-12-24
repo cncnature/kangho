@@ -53,7 +53,7 @@ m('m_jongnam',33,'tired cool face, half-lidded eyes, light stubble, strong jaw',
 m('m_gongdong',29,'rugged tanned face, strong jaw, fierce brows, copper eyes, small cheek scar, grin','copper red spiky hair','rust red and charcoal martial robe','red clay canyon')
 m('m_cheongseong',28,'slim cold face, narrow jade green eyes, dark green scarf around the neck','black hair with emerald sheen over one eye','dark green assassin robe','dim bamboo forest at night')
 m('m_hyeongsan',30,'poetic melancholic face, long lashes, grey-green eyes','long smoky black hair with small gold hair crown','pale jade green and white robe','misty bamboo and mountain lake')
-m('m_haenam',26,'sunburned lively face, bright eyes, big laugh','dark blue tousled hair, orange headband','ocean blue sailor martial robe with orange trim','sparkling sea and sky')
+m('m_haenam',29,'sun-tanned lively mature face, bright eyes, broad smile','dark blue tousled hair, orange cloth headband','ancient Chinese style ocean blue crossed-collar martial robe with orange trim, historical costume','sparkling sea and sky')
 m('m_jeonjin',31,'ethereal pale face, distant blue eyes, small blue star mark on the forehead','long silver-white hair with golden hair crown and blue gem','periwinkle and white Taoist robe','starry twilight sky')
 m('m_dangga',28,'sly elegant face, slanted green eyes, thin smile','black hair with dark green tint, side fringe, bronze hair crown','deep purple and lime green robe','dark green herb garden')
 m('m_nokrim',30,'bold rugged tanned face, thick brows, amber eyes, cocky grin, light stubble','chestnut wild hair, red headband','brown leather bandit vest with fur collar','forest mountain fortress')
