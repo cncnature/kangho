@@ -5,6 +5,7 @@
 | 사람 기본 몸, 짐승, 요괴, 공룡, 나무와 바위, 마을 소품 | Quaternius (quaternius.com) | CC0 | github.com/trebeljahr/quaternius-showcase, OpenGameArt "Cute Animated Monsters" |
 | 사람 동작 | Quaternius, Universal Animation Library | CC0 | github.com/J-Ponzo/gltf-universal-animation-library |
 | 해골 병사와 장수, 일부 소품 | Kay Lousberg (kaylousberg.com), KayKit | CC0 | github.com/KayKit-Game-Assets |
+| 인물 초상화 | 실존 인물이 아닌 가상의 성인. Tongyi-MAI의 Z-Image-Turbo로 새로 그림 (설명문은 `tools/paint/cast.py`) | 모델 Apache-2.0 | hub.docker.com/r/ai/z-image-turbo, github.com/leejet/stable-diffusion.cpp |
 | 3D 그리기 라이브러리 three.js | three.js authors | MIT | github.com/mrdoob/three.js |
 | 글꼴 Black Han Sans, Gowun Dodum, East Sea Dokdo | Google Fonts | OFL | fonts.google.com |
 
