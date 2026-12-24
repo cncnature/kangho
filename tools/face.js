@@ -85,11 +85,13 @@ export function dressHair(K, o) {
   const tail = o.hair2 === undefined ? o.hair : new THREE.Color(o.hair).lerp(new THREE.Color(o.hair2), 0.45).getHex();
   for (const k of ['bun', 'hairTail', 'longHair']) { const f = K[k]; K[k] = (a) => f({ ...a, c: o.hair, ...(k === 'bun' ? {} : { c2: tail }) }); }
   K.sideLocks = ({ len = 0.26 }) => { o.long = Math.max(o.long || 0, len); };
-  if (o.real) { const ball = K.ball; K.ball = (a) => { const [x, y, z] = a.at; if (!a.bone && Math.abs(x) < 0.02 && y > 1.73 && y < 1.83 && z > 0.13) { const f = 0.7, R = Array.isArray(a.r) ? a.r.map((q) => q * f) : a.r * f; return ball({ ...a, r: R, at: [x, 1.768, ZC + (o.man ? foreM : foreF)(1.768) + 0.006] }); } return ball(a); }; }
+  if (o.real) { K.real = 1; /* 복면은 실제 코 높이만큼 앞으로 띄운다 */ const rib = K.ribbon; K.ribbon = (a) => rib({ ...a, pts: a.pts.map((p) => (Array.isArray(p) && Math.abs(p[0]) < 0.1 && p[1] > 1.6 && p[1] < 1.7 && p[2] > 0.07 ? [p[0], p[1], p[2] + 0.006 + 0.030 * Math.exp(-((p[0] / 0.035) ** 2))] : p)) }); const ball = K.ball; K.ball = (a) => { const [x, y, z] = a.at; if (!a.bone && Math.abs(x) < 0.02 && y > 1.73 && y < 1.83 && z > 0.13) { const f = 0.7, R = Array.isArray(a.r) ? a.r.map((q) => q * f) : a.r * f; return ball({ ...a, r: R, at: [x, 1.768, ZC + (o.man ? foreM : foreF)(1.768) + 0.006] }); } return ball(a); }; }
   const lathe = K.lathe; K.lathe = (a) => { if (a.at[1] === 1.765 && a.prof.length === 3) o.band = a.c; else lathe(a); };
 }
+const man = (o) => ({ man: 1, ...o });
 /** 인물마다의 생김새 */
 export const FACES = {
+  master: man({ hair: 0xe9e6e0, style: 'up', age: 1, skin: 0xe2b08a }),
   hero0: { hair: 0x3a2b24, iris: 0x8a5a30, style: 'wisp', lip: 0xcf6a66, lid: 0xd89a84 }, hero1: { hair: 0x241d26, iris: 0x3f7ac0, style: 'side', lip: 0xd85f6c }, hero2: { hair: 0x1c1822, iris: 0xc8882c, style: 'part', lip: 0xd23c48, lid: 0xd8705c, mark: 0xd23a3f, eye: { tilt: 0.0045 } },
   smith: { hair: 0x6a3220, iris: 0x9a5a2a, style: 'sweep', lip: 0xc4605a, blush: 1.3 }, healer: { hair: 0x33291f, iris: 0x5a8a5a, style: 'wisp', lip: 0xdc7a80, eye: { tilt: 0.0015 }, browShape: { arch: 0.004, tilt: 0.001 } }, inn: { hair: 0x241818, iris: 0x8a3a3a, style: 'side', lip: 0xd8323f, lid: 0xd8606a, eye: { tilt: 0.005, open: 0.92 } }, granny: { hair: 0xb4aaa2, hair2: 0xe8e2dc, iris: 0x5a4a3c, style: 'up', lip: 0xb8746c, age: 1, brow: 0x9a9088, skin: 0xecc8ae, eye: { open: 0.72, tilt: -0.001 }, smile: 0.003 },
   seolha: { pure: 0.3, hair: 0xb4c6de, hair2: 0xffffff, iris: 0x4aa8e0, style: 'part', lip: 0xd8707e, lid: 0x9ab8e0, brow: 0x9aa4b4, skin: 0xfbe2d4, eye: { tilt: 0.004 } }, yeonhwa: { pure: 0.3, hair: 0x4a2450, hair2: 0xb070c8, iris: 0x9a5ad8, style: 'full', lip: 0xd85a86, lid: 0xc088d0 },
@@ -106,7 +108,6 @@ Object.assign(FACES, {
   s_nokrim: { hair: 0x5a3018, hair2: 0xc07838, iris: 0xb8842a, style: 'sweep', skin: 0xe6b48c, lip: 0xb8564a, lid: 0xa86a48, eye: { tilt: 0.0035, open: 0.98 }, browShape: { tilt: 0.0075, th: 1.3 }, smile: 0.0028 },
   s_magyo: { pure: 0.3, hair: 0x17101a, hair2: 0xb8304c, iris: 0xe8304a, style: 'part', lip: 0xb0182e, lid: 0xb83a4e, skin: 0xfbe0d2, mark: 0xd8203a, eye: { tilt: 0.0058, open: 0.96, size: 1.03 }, browShape: { tilt: 0.006 }, smile: 0.0010, blush: 0.6 } });
 /** 남자 주인공 열넷 (개방은 셋) */
-const man = (o) => ({ man: 1, ...o });
 Object.assign(FACES, {
   mhero0: man({ hair: 0x33271f, iris: 0x7a5230, style: 'wisp', crop: 0.8, smile: 0.0022 }), mhero1: man({ hair: 0x221c22, iris: 0x3f6aa8, style: 'side' }), mhero2: man({ hair: 0x17141a, iris: 0xb8802c, style: 'part', browShape: { th: 1.7 } }),
   m_hwasan: man({ hair: 0x1e171b, hair2: 0x7a4a5a, iris: 0x9a4a5c, style: 'side', eye: { tilt: 0.004 } }), m_mudang: man({ hair: 0x15181e, hair2: 0x4a6078, iris: 0x44627e, style: 'part', skin: 0xf2c9ab }), m_gollyun: man({ pure: 0.3, hair: 0x6a4a38, hair2: 0xc89878, iris: 0x3a90c4, style: 'sweep', smile: 0.0024, crop: 0.8 }), m_ami: man({ hair: 0x2c2230, hair2: 0x8a74a8, iris: 0x7a62b8, style: 'wisp', skin: 0xf4ccb0, eye: { tilt: 0.0008, open: 0.86 }, browShape: { tilt: 0.003, th: 1.25 }, smile: 0.0016 }),
