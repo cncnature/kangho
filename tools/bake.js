@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { load, Soup, collect, finish, pack, packAnim, sampleOwn, hex } from './bakelib.js';
-import { kit, Z0 } from './costume.js'; import { face as sculpt, dressHair, FACES } from './face.js'; import { people, PETS, decorate, arms } from './bake2.js'; import { gents } from './men.js';
+import { kit, Z0 } from './costume.js'; import { face as sculpt, dressHair, loadReal, FACES } from './face.js'; import { people, PETS, decorate, arms } from './bake2.js'; import { gents } from './men.js';
 const V3 = THREE.Vector3, Q = THREE.Quaternion, M4 = THREE.Matrix4, qs = new URLSearchParams(location.search), want = qs.get('only')?.split(',');
 const QW = 'quaternius-showcase/public/glb/modular_women/', QM = 'quaternius-showcase/public/glb/modular_men/', QS = 'quaternius-showcase/public/glb/';
 const KA = 'KayKit-Character-Pack-Adventures-1.0/addons/kaykit_character_pack_adventures/', KS = 'KayKit-Character-Pack-Skeletons-1.0/addons/kaykit_character_pack_skeletons/';
@@ -47,8 +47,8 @@ async function human(def, look) {
   // 가슴 앞면 높이 (옷깃을 몸에 붙이기)
   const tri = []; for (let i = 0; i < soup.idx.length; i += 3) { const t = [0, 1, 2].map((k) => soup.idx[i + k] * 3).map((o) => [soup.p[o], soup.p[o + 1], soup.p[o + 2]]); if (t[0][1] > 1.0 && t[0][1] < 1.6 && Math.abs(t[0][0]) < 0.2) tri.push(t); }
   const hit = (x, y) => { let z = 0.02; for (const [a, b, c] of tri) { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue; const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d; if (u >= -0.01 && v >= -0.01 && u + v <= 1.01) z = Math.max(z, u * a[2] + v * b[2] + (1 - u - v) * c[2]); } return z; };
-  const B = (n) => BONES.indexOf(n); const K = kit(soup, B, J); K.hit = hit; if (look) dressHair(K, look = { ...look }); def.dress?.(K, J, B, soup); if (def.weapon) weapon(soup, def.weapon, J('HandR'), B('HandR')); if (def.weaponL) weapon(soup, def.weaponL, J('HandL'), B('HandL'), 1); if (def.all) for (let i = 0; i < soup.n; i++) { const c = def.all(soup.c.slice(i * 4, i * 4 + 3)); for (let k = 0; k < 3; k++) soup.c[i * 4 + k] = c[k]; }
-  if (look) { const fs = new Soup(); sculpt(kit(fs, B, J), fs, look); soup.face = fs; for (const q of [soup, fs]) enlarge(q, B('Head'), look.big); } return soup;
+  const B = (n) => BONES.indexOf(n); const K = kit(soup, B, J); K.hit = hit; if (look) { const real = await loadReal(look.id); look = { ...look, real }; if (real) look.hair2 = new THREE.Color().setRGB(...real.hair.map((c) => Math.min(1, c * 1.5)), THREE.LinearSRGBColorSpace).getHex(THREE.LinearSRGBColorSpace), look.hair = new THREE.Color().setRGB(...real.hair, THREE.LinearSRGBColorSpace).getHex(THREE.LinearSRGBColorSpace); dressHair(K, look); } def.dress?.(K, J, B, soup); if (def.weapon) weapon(soup, def.weapon, J('HandR'), B('HandR')); if (def.weaponL) weapon(soup, def.weaponL, J('HandL'), B('HandL'), 1); if (def.all) for (let i = 0; i < soup.n; i++) { const c = def.all(soup.c.slice(i * 4, i * 4 + 3)); for (let k = 0; k < 3; k++) soup.c[i * 4 + k] = c[k]; }
+  if (look) { const fs = new Soup(); sculpt(kit(fs, B, J), fs, look); soup.face = fs; soup.real = !!look.real; for (const q of [soup, fs]) enlarge(q, B('Head'), look.big ?? HEAD_W); } if (!look && (def.fem || def.men)) enlarge(soup, B("Head"), -0.10); if (!def.men && !look?.age && (look || def.fem)) { refine(soup, 0.030); refine(soup, 0.030); figure(soup, B, hex(def.skin ?? look?.skin ?? (look ? 0xf6cbb0 : 0xf2c9a8))); } return soup;
 }
 /** 손에 쥔 무기 (T자세, 날은 +Z) */
 export function weapon(soup, kind, h, bone, left) {
@@ -135,6 +135,30 @@ const BEAST = {
 };
 Object.assign(BEAST, PETS);
 /** 머리뼈에 붙은 점만 목을 중심으로 키우고 살짝 내린다: 멀리서도 표정이 읽히는 비율 */
+/** 머리 배율: 여자는 원래보다 조금 작게 (8등신) */
+const HEAD_W = -0.03;
+const lerpAt = (T, y) => { if (y <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (y <= T[i][0]) { let t = (y - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); t = t * t * (3 - 2 * t); return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * t; } return T[T.length - 1][1]; };
+const sst = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** 긴 변을 반으로 나눠 몸 곡면을 촘촘하게 한다. 이웃한 삼각형이 같은 변을 똑같이 나누므로 틈이 생기지 않는다 */
+function refine(q, max) {
+  const mid = new Map(), out = [], P = q.p; const body = (i) => { const y = P[i * 3 + 1]; return y > 0.5 && y < 1.5 && Math.abs(P[i * 3]) < 0.26; };
+  const split = (a, b) => { if (!body(a) || !body(b)) return -1; const d = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]); if (d < max) return -1; const k = a < b ? a + '_' + b : b + '_' + a; if (mid.has(k)) return mid.get(k); const w = {}; for (const i of [a, b]) for (let j = 0; j < 4; j++) w[q.si[i * 4 + j]] = (w[q.si[i * 4 + j]] || 0) + q.sw[i * 4 + j] / 2; const e = Object.entries(w).map(([i, v]) => [+i, v]).sort((x, y) => y[1] - x[1]).slice(0, 4); const C = [0, 1, 2, 3].map((j) => (q.c[a * 4 + j] + q.c[b * 4 + j]) / 2); const m = q.v({ x: (P[a * 3] + P[b * 3]) / 2, y: (P[a * 3 + 1] + P[b * 3 + 1]) / 2, z: (P[a * 3 + 2] + P[b * 3 + 2]) / 2 }, C, e, C[3]); mid.set(k, m); return m; };
+  for (let i = 0; i < q.idx.length; i += 3) { let t = [q.idx[i], q.idx[i + 1], q.idx[i + 2]], m = [split(t[0], t[1]), split(t[1], t[2]), split(t[2], t[0])]; const n = m.filter((v) => v >= 0).length;
+    if (!n) { out.push(...t); continue; } if (n === 3) { out.push(t[0], m[0], m[2], m[0], t[1], m[1], m[2], m[1], t[2], m[0], m[1], m[2]); continue; }
+    while (n === 1 ? m[0] < 0 : m[2] >= 0) { t = [t[1], t[2], t[0]]; m = [m[1], m[2], m[0]]; } if (n === 1) out.push(t[0], m[0], t[2], m[0], t[1], t[2]); else out.push(t[0], m[0], t[2], m[0], m[1], t[2], m[0], t[1], m[1]); }
+  q.idx = out;
+}
+/** 여성 체형: 허리는 가늘게, 골반과 허벅지와 상체는 풍성하게. 옷도 몸과 함께 움직인다 */
+const WX = [[0.86, 1.14], [0.96, 1.21], [1.04, 1.08], [1.11, 0.91], [1.19, 0.82], [1.26, 0.90], [1.34, 1.04], [1.44, 1.0]], WZ = [[0.86, 1.10], [0.95, 1.16], [1.05, 1.02], [1.17, 0.92], [1.27, 0.99], [1.36, 1.03], [1.46, 1.0]], LG = [[0.10, 1.0], [0.36, 1.10], [0.52, 1.08], [0.62, 1.12], [0.78, 1.21], [0.92, 1.25], [1.02, 1.21]];
+function figure(q, B, skin) {
+  const T = ['Hips', 'Abdomen', 'Torso', 'Chest'].map(B), G = ['UpperLegL', 'LowerLegL', 'UpperLegR', 'LowerLegR'].map(B), A = [B('UpperArmL'), B('UpperArmR')], CZ = 0.045;
+  for (let i = 0; i < q.n; i++) { let t = 0, g = 0, a = 0, s = 0; for (let j = 0; j < 4; j++) { const b = q.si[i * 4 + j], w = q.sw[i * 4 + j]; if (T.includes(b)) t += w; else if (G.includes(b)) { g += w; s += G.indexOf(b) < 2 ? w : -w; } else if (A.includes(b)) a += w; }
+    const o = i * 3, x = q.p[o], y = q.p[o + 1], z = q.p[o + 2]; let dx = 0, dy = 0, dz = 0;
+    if (t) { dx += t * x * (lerpAt(WX, y) - 1); dz += t * (z - CZ) * (lerpAt(WZ, y) - 1); const u = (Math.abs(x) - 0.066) / 0.050, v = (y - 1.325) / (y > 1.325 ? 0.075 : 0.045), f = Math.exp(-u * u - v * v) * sst(0.07, 0.13, z); dz += t * 0.040 * f; if (skin.every((c, k) => Math.abs(c - q.c[i * 4 + k]) < 0.02)) { const n = 0.0045 * t * sst(1.475, 1.44, y), l = Math.hypot(x, z - CZ) || 1; dx -= x / l * n; dz -= (z - CZ) / l * n; } }
+    if (g) { const k = lerpAt(LG, y) - 1, ax = s / g * 0.097, az = y > 0.557 ? 0.045 + (0.087 - 0.045) * (1.037 - y) / 0.48 : 0.087 + (0.062 - 0.087) * (0.557 - y) / 0.534; dx += g * (x - ax) * k; dz += g * (z - az) * k; }
+    if (a) { const k = 0.12 * sst(0.12, 0.17, Math.abs(x)); dy += a * (y - 1.443) * k; dz += a * (z - 0.058) * k; }
+    q.p[o] += dx; q.p[o + 1] += dy; q.p[o + 2] += dz; }
+}
 const enlarge = (q, bone, k = 0.13) => { for (let i = 0; i < q.n; i++) { let w = 0; for (let j = 0; j < 4; j++) if (q.si[i * 4 + j] === bone) w += q.sw[i * 4 + j]; const y = q.p[i * 3 + 1]; w *= Math.max(0, Math.min(1, (y - 1.46) / 0.12)); if (!w) continue; q.p[i * 3] *= 1 + k * w; q.p[i * 3 + 1] += w * ((y - 1.60) * k - 0.018); q.p[i * 3 + 2] += w * k * (q.p[i * 3 + 2] - 0.043); } };
 /** 따로 다듬은 두 덩이를 하나로 */
 const join = (a, b) => { const o = { nv: a.nv + b.nv, nt: a.nt + b.nt }; for (const k of ['pos', 'nor', 'col', 'si', 'sw', 'idx']) { o[k] = new a[k].constructor(a[k].length + b[k].length); o[k].set(a[k]); o[k].set(k === 'idx' ? b[k].map((i) => i + a.nv) : b[k], a[k].length); } return o; };
@@ -154,7 +178,7 @@ async function beast(name, d) {
 }
 try {
   if (!want || want.includes('anim')) for (const [n, f, cl] of [['anim_w', QW + 'Witch.glb', CLIPS], ['anim_m', QM + 'Farmer.glb', CLIPS]]) { const a = await humanAnim(f, cl); const g = await get(f); const N = {}; g.scene.traverse((o) => { if (o.isBone) N[o.name] = o; }); console.log(n, a.frames.length, JSON.stringify(Object.fromEntries(Object.entries(a.meta).map(([k, v]) => [k, v.d])))); save(n, pack({ bones: BONES, clips: a.meta, frames: a.frames.length, hand: wp(N.HandR).toArray(), handL: wp(N.HandL).toArray() }, { anim: packAnim(a.frames, BONES.length) })); }
-  for (const [n, d] of Object.entries(W)) { if (want && !want.includes(n) && !want.includes('people') && !(want.includes('sects') && n.startsWith('s_')) && !(want.includes('gents') && /^m(_|hero)/.test(n))) continue; const s = await human(d, FACES[n]); let m = await finish(s, d.lod || 0); if (s.face) m = join(m, await finish(s.face, 0, 80)); console.log(n, '삼각형', m.nt, '점', m.nv); save(n, pack({ rig: d.men ? 'anim_m' : 'anim_w', h: 1.85 }, { pos: m.pos, nor: m.nor, col: m.col, si: m.si, sw: m.sw, idx: m.idx })); }
+  for (const [n, d] of Object.entries(W)) { if (want && !want.includes(n) && !want.includes('people') && !(want.includes('sects') && n.startsWith('s_')) && !(want.includes('gents') && /^m(_|hero)/.test(n))) continue; const s = await human(d, FACES[n] && { ...FACES[n], id: n }); let m = await finish(s, d.lod || 0); if (s.face) m = join(m, await finish(s.face, 0, 80, s.real ? 5 : 1)); console.log(n, '삼각형', m.nt, '점', m.nv); save(n, pack({ rig: d.men ? 'anim_m' : 'anim_w', h: 1.85 }, { pos: m.pos, nor: m.nor, col: m.col, si: m.si, sw: m.sw, idx: m.idx })); }
   if (!want || want.includes('weapons')) for (const k of Object.keys(WEAPONS)) { const s = new Soup(); weapon(s, k, new V3(0.085, 0.035, 0), 0); const m = await finish(s, 0, 30); save('w_' + k, pack({}, { pos: m.pos, nor: m.nor, col: m.col, idx: m.idx })); }
   for (const [n, d] of Object.entries(BEAST)) if (!want || want.includes(n) || want.includes('beasts') || want.includes('pets') && n in PETS) { try { await beast(n, d); } catch (e) { console.log('실패', n, e.message, e.stack?.slice(0, 300)); } }
 } catch (e) { console.log('오류', e.message, e.stack?.slice(0, 800)); }

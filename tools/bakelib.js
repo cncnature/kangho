@@ -49,22 +49,22 @@ export function collect(soup, scene, { boneIndex, recolor = (n, c) => c, only = 
   });
 }
 /** 줄이고, 부드러운 법선을 만들고, 바이트로 묶는다 */
-export async function finish(soup, target = 0, crease = 48) {
+export async function finish(soup, target = 0, crease = 48, fine = 1) {
   await MeshoptSimplifier.ready;
   // 위치+색으로 합치기
   const key = new Map(), remap = [], P = [], C = [], SI = [], SW = [];
-  for (let i = 0; i < soup.n; i++) { const k = [0, 1, 2].map((j) => Math.round(soup.p[i * 3 + j] * 4000)).join() + '|' + [0, 1, 2, 3].map((j) => Math.round(soup.c[i * 4 + j] * 40)).join();
+  for (let i = 0; i < soup.n; i++) { const k = [0, 1, 2].map((j) => Math.round(soup.p[i * 3 + j] * 4000 * fine)).join() + '|' + [0, 1, 2, 3].map((j) => Math.round(soup.c[i * 4 + j] * 40 * (fine > 1 ? 6 : 1))).join();
     let r = key.get(k); if (r === undefined) { r = P.length / 3; key.set(k, r); P.push(...soup.p.slice(i * 3, i * 3 + 3)); C.push(...soup.c.slice(i * 4, i * 4 + 4)); SI.push(...soup.si.slice(i * 4, i * 4 + 4)); SW.push(...soup.sw.slice(i * 4, i * 4 + 4)); } remap[i] = r; }
   let idx = new Uint32Array(soup.idx.map((i) => remap[i])); { const o = []; for (let i = 0; i < idx.length; i += 3) if (idx[i] !== idx[i + 1] && idx[i + 1] !== idx[i + 2] && idx[i] !== idx[i + 2]) o.push(idx[i], idx[i + 1], idx[i + 2]); idx = new Uint32Array(o); }
   if (target && idx.length / 3 > target) { const [r] = MeshoptSimplifier.simplifyWithAttributes(idx, new Float32Array(P), 3, new Float32Array(C), 4, [0.6, 0.6, 0.6, 0.1], null, target * 3, 0.08, ['Permissive']); idx = r; }
   // 각도 기준 법선
   const nT = idx.length / 3, fn = new Float32Array(nT * 3), a = new V3(), b = new V3(), c = new V3(); const at = new Map();
   for (let t = 0; t < nT; t++) { a.fromArray(P, idx[t * 3] * 3); b.fromArray(P, idx[t * 3 + 1] * 3); c.fromArray(P, idx[t * 3 + 2] * 3); b.sub(a); c.sub(a); b.cross(c); fn.set([b.x, b.y, b.z], t * 3);
-    for (let k = 0; k < 3; k++) { const i = idx[t * 3 + k], q = [0, 1, 2].map((j) => Math.round(P[i * 3 + j] * 2000)).join(); if (!at.has(q)) at.set(q, []); at.get(q).push(t); } }
+    for (let k = 0; k < 3; k++) { const i = idx[t * 3 + k], q = [0, 1, 2].map((j) => Math.round(P[i * 3 + j] * 2000 * fine)).join(); if (!at.has(q)) at.set(q, []); at.get(q).push(t); } }
   const out = new Map(), oP = [], oN = [], oC = [], oI = [], oW = [], oX = []; const cs = Math.cos(crease * Math.PI / 180), n = new V3();
-  for (let t = 0; t < nT; t++) { a.fromArray(fn, t * 3); const al = a.length() || 1; for (let k = 0; k < 3; k++) { const i = idx[t * 3 + k], q = [0, 1, 2].map((j) => Math.round(P[i * 3 + j] * 2000)).join(); n.set(0, 0, 0);
+  for (let t = 0; t < nT; t++) { a.fromArray(fn, t * 3); const al = a.length() || 1; for (let k = 0; k < 3; k++) { const i = idx[t * 3 + k], q = [0, 1, 2].map((j) => Math.round(P[i * 3 + j] * 2000 * fine)).join(); n.set(0, 0, 0);
     for (const u of at.get(q)) { b.fromArray(fn, u * 3); const bl = b.length() || 1; if (a.dot(b) / al / bl > cs) n.add(b); } n.normalize();
-    const kk = i + '|' + Math.round(n.x * 20) + ',' + Math.round(n.y * 20) + ',' + Math.round(n.z * 20); let r = out.get(kk);
+    const kk = i + '|' + Math.round(n.x * 20 * fine) + ',' + Math.round(n.y * 20 * fine) + ',' + Math.round(n.z * 20 * fine); let r = out.get(kk);
     if (r === undefined) { r = oP.length / 3; out.set(kk, r); oP.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); oN.push(n.x * 127, n.y * 127, n.z * 127, 0); for (let j = 0; j < 4; j++) { oC.push(Math.max(0, Math.min(255, Math.round(C[i * 4 + j] * 255)))); oI.push(SI[i * 4 + j]); oW.push(Math.round(SW[i * 4 + j] * 255)); } } oX.push(r); } }
   return { nv: oP.length / 3, nt: nT, pos: new Float32Array(oP), nor: new Int8Array(oN.map(Math.round)), col: new Uint8Array(oC), si: new Uint8Array(oI), sw: new Uint8Array(oW), idx: new Uint16Array(oX) };
 }
