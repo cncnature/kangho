@@ -1,0 +1,21 @@
+// 현세계의 주인공: 강호 모델에서 머리와 머리카락만 떼어 헌터 복장 몸에 얹는다.
+// 두 세계의 얼굴이 언제나 같고, 얼굴 모델이 바뀌어도 따로 다시 만들 것이 없다.
+const HEAD = 5, NECK = 4;
+/** 이어진 조각마다 머리뼈에 얼마나 매였는지 보고, 머리에 속한 조각의 점을 고른다 */
+export function headVerts(a) {
+  const n = a.pos.length / 3, up = new Int32Array(n).map((_, i) => i), find = (i) => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; }, join = (x, y) => { x = find(x); y = find(y); if (x !== y) up[y] = x; };
+  const at = new Map(); for (let i = 0; i < n; i++) { const k = `${Math.round(a.pos[i * 3] * 2000)},${Math.round(a.pos[i * 3 + 1] * 2000)},${Math.round(a.pos[i * 3 + 2] * 2000)}`, o = at.get(k); if (o === undefined) at.set(k, i); else join(o, i); }
+  for (let i = 0; i < a.idx.length; i += 3) { join(a.idx[i], a.idx[i + 1]); join(a.idx[i], a.idx[i + 2]); }
+  const part = new Map(); for (let i = 0; i < n; i++) { const r = find(i); let p = part.get(r); if (!p) part.set(r, p = { n: 0, w: 0, lo: 9 }); p.n++; p.lo = Math.min(p.lo, a.pos[i * 3 + 1]); for (let j = 0; j < 4; j++) { const b = a.si[i * 4 + j]; if (b === HEAD || b === NECK) p.w += a.sw[i * 4 + j] / 255; } }
+  const keep = new Uint8Array(n); for (let i = 0; i < n; i++) { const p = part.get(find(i)); keep[i] = p.w / p.n > 0.3 ? 1 : 0; } return keep;
+}
+/** 몸과 머리를 한 모델로 묶는다. ac = 문파의 빛깔 0xrrggbb */
+export function compose(body, base, ac) {
+  const A = body.a, B = base.a, keep = headVerts(B), map = new Int32Array(keep.length).fill(-1), nb = A.pos.length / 3; let m = 0; for (let i = 0; i < keep.length; i++) if (keep[i]) map[i] = nb + m++;
+  const tri = []; for (let i = 0; i < B.idx.length; i += 3) if (map[B.idx[i]] >= 0 && map[B.idx[i + 1]] >= 0 && map[B.idx[i + 2]] >= 0) tri.push(map[B.idx[i]], map[B.idx[i + 1]], map[B.idx[i + 2]]);
+  const a = {}; for (const [k, s] of [['pos', 3], ['nor', 4], ['col', 4], ['si', 4], ['sw', 4]]) { const o = a[k] = new A[k].constructor((nb + m) * s); o.set(A[k]); for (let i = 0; i < keep.length; i++) if (keep[i]) for (let j = 0; j < s; j++) o[map[i] * s + j] = B[k][i * s + j]; }
+  const I = nb + m > 65535 ? Uint32Array : Uint16Array; a.idx = new I(A.idx.length + tri.length); a.idx.set(A.idx); a.idx.set(tri, A.idx.length); paint(a.col, nb, ac, skinOf(A, nb), skinOf(B, keep.length)); return { head: { ...body.head }, a }; }
+/** 자줏빛 표식(빨강과 파랑만 있는 색)이 섞인 만큼 문파의 빛깔로 바꾸고, 살빛은 얼굴과 같은 빛으로 */
+function paint(c, n, ac, from, to) { const T = [ac >> 16 & 255, ac >> 8 & 255, ac & 255], M = [1, 0, 1]; for (let i = 0; i < n; i++) { const o = i * 4, k = (Math.min(c[o], c[o + 2]) - c[o + 1]) / 255; if (k > 0.05) for (let j = 0; j < 3; j++) c[o + j] = Math.max(0, Math.min(255, c[o + j] + k * (T[j] - 255 * M[j]))); else if (from && to && Math.abs(c[o] - from[0]) < 5 && Math.abs(c[o + 1] - from[1]) < 5 && Math.abs(c[o + 2] - from[2]) < 5) for (let j = 0; j < 3; j++) c[o + j] = to[j]; } }
+/** 손의 색 = 살빛 (무기를 쥔 모델도 있어 가장 흔한 빛을 고른다) */
+function skinOf(a, n) { const m = new Map(); for (let i = 0; i < n; i++) if ((a.si[i * 4] === 9 || a.si[i * 4] === 13) && a.sw[i * 4] > 200) { const r = a.col[i * 4], g = a.col[i * 4 + 1], b = a.col[i * 4 + 2]; if (r < 150 || r < g + 12 || g < b) continue; const k = r << 16 | g << 8 | b; m.set(k, (m.get(k) || 0) + 1); } let k = null, x = 0; for (const [c, v] of m) if (v > x) { x = v; k = c; } return k === null ? null : [k >> 16 & 255, k >> 8 & 255, k & 255]; }
