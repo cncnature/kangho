@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { load, Soup, collect, finish, pack, packAnim, sampleOwn, hex } from './bakelib.js';
-import { kit, Z0 } from './costume.js'; import { face as sculpt, dressHair, loadReal, FACES } from './face.js'; import { people, PETS, decorate, arms } from './bake2.js'; import { gents } from './men.js';
+import { kit, Z0 } from './costume.js'; import { face as sculpt, dressHair, loadReal, FACES } from './face.js'; import { people, PETS, decorate, arms } from './bake2.js'; import { gents } from './men.js'; import { hunters, machines } from './modern.js';
 const V3 = THREE.Vector3, Q = THREE.Quaternion, M4 = THREE.Matrix4, qs = new URLSearchParams(location.search), want = qs.get('only')?.split(',');
 const QW = 'quaternius-showcase/public/glb/modular_women/', QM = 'quaternius-showcase/public/glb/modular_men/', QS = 'quaternius-showcase/public/glb/';
 const KA = 'KayKit-Character-Pack-Adventures-1.0/addons/kaykit_character_pack_adventures/', KS = 'KayKit-Character-Pack-Skeletons-1.0/addons/kaykit_character_pack_skeletons/';
@@ -114,7 +114,7 @@ const W = {
   master: { men: 1, parts: [['Head', 'King', { Gold: null, Hair_White: 0xe9e6e0 }], ['Body', 'Farmer', { LightBlue: 0x6f6048, Brown: 0x857354, Beige: 0x9a8864 }], ['Pants', 'Farmer', { LightBlue: 0x6b5c46, Brown: 0x5d4e3a }], ['Feet', 'Farmer', { Brown: 0x5d4a30 }]], dress: (K) => { K.skirt({ y0: 1.06, y1: 0.55, r0: [0.165, 0.135], r1: [0.25, 0.23], c: 0x7d6c50, c2: 0x5f523c, slit: 0.4, tatter: 0.14, m: 6 }); K.band({ y: 1.05, c: 0xb89c66, h: 0.06, r: [0.17, 0.138] }); K.beard({ c: 0xefece6, len: 0.34 }); K.strawHat({}); }, weapon: 'gourd' },
 };
 
-Object.assign(W, people({ H, robe, wuxia, gown, cloak }), gents());
+Object.assign(W, people({ H, robe, wuxia, gown, cloak }), gents(), hunters());
 
 // ── 요괴와 짐승: 자기 동작을 그대로 굽는다
 const cute = (n, extra = []) => ({ file: CUTE + 'FBX/' + n + '.fbx', tex: CUTE + 'Textures/' + n + '_Texture.png', h: 1.2, clips: [['idle', 'Idle', { loop: 1 }], ['run', 'Walk', { loop: 1 }], ['attack', 'Bite_Front'], ['death', 'Death'], ['hit', 'HitRecieve'], ...extra] });
@@ -133,7 +133,7 @@ const BEAST = {
   spider: { file: QS + 'easy_enemies_pack/Spider.glb', h: 0.9, clips: [['idle', 'Spider_Idle', { loop: 1 }], ['run', 'Spider_Walk', { loop: 1 }], ['attack', 'Spider_Attack'], ['death', 'Spider_Death']], lod: 1600 },
   trex: { file: QS + 'dinosaurs_pack/Trex.glb', h: 3.0, clips: [['idle', 'TRex_Idle', { loop: 1 }], ['run', 'TRex_Run', { loop: 1 }], ['attack', 'TRex_Attack'], ['death', 'TRex_Death']] },
 };
-Object.assign(BEAST, PETS);
+Object.assign(BEAST, PETS, machines(QS));
 /** 머리뼈에 붙은 점만 목을 중심으로 키우고 살짝 내린다: 멀리서도 표정이 읽히는 비율 */
 /** 머리 배율: 여자는 원래보다 조금 작게 (8등신) */
 const HEAD_W = -0.03;

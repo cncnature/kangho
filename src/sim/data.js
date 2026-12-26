@@ -67,6 +67,8 @@ export const ZONES = {
   war: { n: '낙양벌 전장', sub: '정파 연합과 천마신교가 맞붙은 벌판', lv: 19, R: 70, theme: 'war', war: 1, foes: ['cultist', 'bloodcult', 'assassin', 'cyclops'], boss: 'mukryeon' } };
 export const FIELD = ['camp', 'bamboo', 'grave', 'forest', 'desert', 'coast', 'tomb', 'marsh', 'rift', 'war', 'peak'];
 
+/** 이곳에 사는 사람들 */
+export const npcsOf = (z) => z.npcs ?? NPCS;
 export const NPCS = {
   master: { n: '취노', t: '술 취한 늙은 거지', m: 'master', x: 0, z: -5.5, yaw: 0 }, smith: { n: '단야', t: '대장장이', m: 'smith', x: -11.5, z: -3, yaw: 1.1, shop: 'smith' }, healer: { n: '서하', t: '약방 주인', m: 'healer', x: 11.5, z: -3, yaw: -1.1, shop: 'healer' }, inn: { n: '홍련', t: '객잔 주인', m: 'inn', x: 8.5, z: -11.5, yaw: -0.5, shop: 'inn' }, granny: { n: '옥분', t: '마을 어른', m: 'granny', x: -7.5, z: -12, yaw: 0.6 }, merchant: { n: '묘월', t: '신비상인', m: 'merchant', x: 6.8, z: 11.5, yaw: -2.2, shop: 'merchant' } };
 /** 마주침 말 (기연을 만났을 때) */
