@@ -2,3 +2,4 @@ node_modules
 shots
 tools/ext
 *.log
+tools/paint/head
