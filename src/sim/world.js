@@ -45,7 +45,7 @@ export class World {
   kill(f, x, z, kb) {
     const g = this.g, h = g.hero; f.st = 'dead'; f.t = 0; f.frozen = 0; const a = Math.atan2(f.x - x, f.z - z); if (!f.boss && !f.d.big) { const k = 5 + Math.min(12, kb); f.kx = Math.sin(a) * k; f.kz = Math.cos(a) * k; f.vy = Math.max(f.vy, 3 + g.rng() * 4); }
     if (f.camp) { f.camp.alive--; if (f.camp.alive <= 0) f.camp.back = this.t + 14; } h.kills++; this.zoneKills++; h.gold += Math.ceil(3.5 * (1 + this.lv * 0.35) * (f.elite || f.d.big ? 6 : 1) * (0.6 + g.rng()) * (1 + h.aff('gold'))); if (this.z.war) this.cheer(f.named ? 18 : 0.12); if (f.named) this.named(f); if (!this.P.burst) this.P.gauge = Math.min(100, this.P.gauge + 0.7);
-    const up = h.gain(f.xp * (g.act ? 0.5 : 1) * (!this.fl && g.tower.echo.h > 0 ? 1.3 : 1)); this.resonate(f); if (up) { this.emit('level', { up }); this.area({ x: this.P.x, z: this.P.z, r: 9, mul: 3, kb: 14, up: 6, e: 'fist' }); }
+    const up = h.gain(this.fl?.trial === 'pro' ? 0 : f.xp * (g.act ? 0.5 : 1) * (!this.fl && g.tower.echo.h > 0 ? 1.3 : 1)); this.resonate(f); if (up) { this.emit('level', { up }); this.area({ x: this.P.x, z: this.P.z, r: 9, mul: 3, kb: 14, up: 6, e: 'fist' }); }
     const sp = g.bowl.feed(f.d.e, (f.elite || f.boss ? 4 : 1) * (1 + h.aff('bowl'))); if (sp) this.emit('scoop', { e: sp, x: f.x, z: f.z });
     this.emit('kill', { id: f.id, x: f.x, z: f.z, y: f.y, e: f.d.e, boss: f.boss, elite: f.elite, type: f.type });
     if (f.boss && this.cup) return this.cupWin(f); if (f.boss && this.fl) return this.guardDown(f); if (f.d.sect && !this.fl) this.blood(f.d.sect);
@@ -98,7 +98,7 @@ export class World {
   /** 가까이 있는 말 걸 상대 */
   near() { const P = this.P; let b = null, bd = 3.2; const t = (o, d, m) => { if (d < m && d < bd) { bd = d; b = o; } }; if (this.z.safe) for (const [id, n] of Object.entries(npcsOf(this.z))) t({ t: 'npc', id, n }, hyp(P.x - n.x, P.z - n.z), 3); if (this.vendor) t({ t: 'npc', id: 'merchant', n: NPCS.merchant, off: this.vendor.off }, hyp(P.x - this.vendor.x, P.z - this.vendor.z), 3); for (const f of this.fates) if (!f.open) t({ t: 'fate', f }, hyp(P.x - f.x, P.z - f.z), 3); for (const d of this.doors()) t(d, hyp(P.x - d.x, P.z - d.z), 3); t({ t: 'portal' }, hyp(P.x - this.portal.x, P.z - this.portal.z), 2.6); return b; }
   /** 탑의 문: 서울에서는 탑으로, 탑에서는 다음 층으로. all 이면 아직 닿지 않은 열린 문도 */
-  doors(all) { return this.id === 'seoul' ? [{ t: 'tower', x: 0, z: -19 }] : this.fl?.st === 'done' || (all && this.maze && this.door.on) ? [{ t: 'gate', x: this.door.x, z: this.door.z }] : []; }
+  doors(all) { if (this.low) return []; return this.z.theme === 'seoul' ? [{ t: 'tower', x: 0, z: -19 }] : (this.fl?.st === 'done' && this.door) || (all && this.maze && this.door.on) ? [{ t: 'gate', x: this.door.x, z: this.door.z }] : []; }
   openFate(f) { if (f.open) return null; f.open = true; const g = this.g; g.fates[this.id + f.i] = 1; const offer = g.hero.offer(f.kind, g.rng, this.lv + 1); if (g.q.t === 'fate' && g.q.zone === this.id) { g.count++; if (g.count >= g.q.c) g.complete(this.ev); } return offer; }
   take(o) { const h = this.g.hero; if (o.kind === 'book') h.learn(o.id); else if (o.kind === 'gear') { h.loot(o.item); h.calc(); } h.hp = h.maxHp; h.mp = h.maxMp; }
   // ── 한 걸음
