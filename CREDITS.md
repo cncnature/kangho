@@ -5,6 +5,8 @@
 | 사람 기본 몸, 짐승, 요괴, 공룡, 나무와 바위, 마을 소품 | Quaternius (quaternius.com) | CC0 | github.com/trebeljahr/quaternius-showcase, OpenGameArt "Cute Animated Monsters" |
 | 사람 동작 | Quaternius, Universal Animation Library | CC0 | github.com/J-Ponzo/gltf-universal-animation-library |
 | 헌터와 시민의 현대 옷, 탑의 기계 병기 7종 | Quaternius: Modular Men, Modular Women, Cyberpunk Game Kit, Animated Mech Pack | CC0 | github.com/trebeljahr/quaternius-showcase (LICENSES.md) |
+| 음악 4곡 `public/music/` (서울, 탑, 층주, 강호 사냥터) | 사용자의 Suno 계정(Premier)에서 만든 연주곡 | 유료 요금제 상업 이용 권한 | suno.com |
+| 홍이연, 단아람, 서하은 초상과 `p/key.webp` | 사용자의 Magnific 계정에서 만든 그림. 인물은 모두 가상 | Magnific 이용 약관 | magnific.com |
 | 해골 병사와 장수, 일부 소품 | Kay Lousberg (kaylousberg.com), KayKit | CC0 | github.com/KayKit-Game-Assets |
 | 인물 초상화 | 실존 인물이 아닌 가상의 성인. Tongyi-MAI의 Z-Image-Turbo로 새로 그림 (설명문은 `tools/paint/cast.py`) | 모델 Apache-2.0 | hub.docker.com/r/ai/z-image-turbo, github.com/leejet/stable-diffusion.cpp |
 | 인물 두상 모형 | 이름 있는 인물의 얼굴 입체 (비율을 다듬고 위의 가상 인물 그림을 입힘) | CC0 1.0 | MakeHuman 기본 모형, github.com/makehumancommunity/makehuman |

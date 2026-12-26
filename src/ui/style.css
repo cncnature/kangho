@@ -163,3 +163,5 @@ body.modern .sk, body.modern #crew button { background: #0c1830; border-color: #
 .zn .sub { margin: 4px 0 0; }
 @media (max-width: 640px) { .fl { grid-template-columns: 1fr; gap: 2px; } .fl button { height: 40px; font-size: 13px; } .stt { grid-template-columns: 44px 40px 1fr auto; } .stt .btn { padding: 5px 9px; } }
 @media (max-width: 640px) { #menu { gap: 2px; left: 4px; right: 4px; } #menu button { padding: 3px 2px; flex: 1 1 auto; font-size: 11.5px; letter-spacing: -.7px; } }
+/* 현세계로 넘어갈 때의 대표 그림 */
+#ld.key { background: #070a16 38% 50%/cover; place-content: end center; padding-bottom: 9vh; text-shadow: 0 2px 10px #000; } #ld.key .bar i { background: #6fd6ff; }
