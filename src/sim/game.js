@@ -1,6 +1,6 @@
 // 이어지는 상태 (저장 대상): 문파, 성장, 영웅과 신수, 이야기 진행
 import { LVS, ZONES } from './data.js'; import './homes.js'; import { SECTS } from './sects.js'; import { ROUTE, chLv, placeOf } from './story.js'; import { storyOf, slotOf } from './who.js';
-import { Bowl } from './bowl.js'; import { Hero, makeItem } from './hero.js'; import { HEROES, PETS, heroMul, petMul, gain, MAXSTAR } from './roster.js'; import { fresh, towerBuff, floorLv } from './tower.js'; import { stock, STOCK_T, REFRESH } from './forge.js';
+import { Bowl } from './bowl.js'; import { Hero, makeItem } from './hero.js'; import { HEROES, PETS, heroMul, petMul, gain, MAXSTAR } from './roster.js'; import { fresh, towerBuff, floorLv, rankOf } from './tower.js'; import { crossBuff, moveIn } from './cross.js'; import { stock, STOCK_T, REFRESH } from './forge.js';
 export const mulberry = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 export const SEED = 100000; // 처음 쥐여 주는 엽전
 const AUTO = { pick: 1, potion: 0.4, pour: 1, burst: 1, story: 1, boss: 1, off: [] };
@@ -9,21 +9,21 @@ export class Game {
   get quests() { return storyOf(this.sect, this.man); } get slot() { return slotOf(this.sect, this.man); } get q() { return this.quests[this.quest]; } get route() { return ROUTE[this.sect]; } get weapon() { return SECTS[this.sect].w; } get done() { return this.q.t === 'free'; }
   sectSkills() { return SECTS[this.sect].sk; }
   /** 이야기 순서에 따라 사냥터의 세기가 정해진다. 결말 뒤에는 모든 곳이 세진다 */
-  zoneLv(id) { if (ZONES[id].tower) return floorLv(this.tower.at); if (this.done) return Math.max(chLv(this.q.ch), this.hero.lv - 3) + this.tier * 4; const q = this.q; if (ZONES[id].arena) return this.hero.lv; return q.act ? Math.max(chLv(q.ch), this.hero.lv - 4) : ZONES[id].home ? LVS[q.ch] ?? LVS[5] : LVS[this.route.indexOf(id)] ?? LVS[5]; }
+  zoneLv(id) { if (ZONES[id].tower) return this.trial?.lv ?? floorLv(this.tower.at); if (this.done) return Math.max(chLv(this.q.ch), this.hero.lv - 3) + this.tier * 4; const q = this.q; if (ZONES[id].arena) return this.hero.lv; return q.act ? Math.max(chLv(q.ch), this.hero.lv - 4) : ZONES[id].home ? LVS[q.ch] ?? LVS[5] : LVS[this.route.indexOf(id)] ?? LVS[5]; }
   /** 지금이 몇 부인가 (0부터) */
   get act() { return this.q.act; }
   /** 지금 갈 수 있는 곳 */
   opened() { if (this.done || this.q.act) return null; const s = new Set(['arena']); for (let i = 0; i <= this.quest; i++) if (this.quests[i].zone) s.add(this.quests[i].zone); return s; }
   can(id) { const o = this.opened(); return !o || o.has(id); }
   /** 함께 다니는 영웅과 신수가 주는 힘 */
-  fit() { const b = []; for (const id of this.team) if (id) { const d = HEROES[id]; b.push({ atk: 0.02 * (d.star - 2) * (1 + (this.heroes[id] || 0) * 0.2) }); } if (this.pet) { const k = petMul(this.pets[this.pet] || 0), o = PETS[this.pet].b, r = {}; for (const i in o) r[i] = o[i] * k; b.push(r); } b.push({ atk: 0.004 * Object.keys(this.heroes).length, hp: 0.006 * Object.keys(this.pets).length }); b.push(towerBuff(this)); this.hero.buffs = b; this.hero.calc(); }
+  fit() { const b = []; for (const id of this.team) if (id) { const d = HEROES[id]; b.push({ atk: 0.02 * (d.star - 2) * (1 + (this.heroes[id] || 0) * 0.2) }); } if (this.pet) { const k = petMul(this.pets[this.pet] || 0), o = PETS[this.pet].b, r = {}; for (const i in o) r[i] = o[i] * k; b.push(r); } b.push({ atk: 0.004 * Object.keys(this.heroes).length, hp: 0.006 * Object.keys(this.pets).length }); b.push(towerBuff(this), crossBuff(this)); this.hero.buffs = b; this.hero.calc(); }
   setTeam(i, id) { if (id && this.heroes[id] === undefined) return; const j = this.team.indexOf(id); if (id && j >= 0) this.team[j] = this.team[i]; this.team[i] = id; this.fit(); }
   setPet(id) { if (id && this.pets[id] === undefined) return; this.pet = id; this.fit(); }
   /** 신비상인의 물건 */
   wares(force) { if (force || !this.shelf || this.time - this.shelfAt > STOCK_T) { this.shelf = stock(this, makeItem); this.shelfAt = this.time; } return this.shelf; }
   reroll() { if (this.hero.gold < REFRESH) return false; this.hero.gold -= REFRESH; this.wares(true); return true; }
   save() { const { sect, man, quest, count, heroes, team, pets, pet, pity, free, fates, beaten, tier, shelf, shelfAt, auto, cups, grudge, settled, tower } = this; return JSON.stringify({ v: 2, qv: 2, seed: SEED, sect, man, hero: this.hero.save(), quest, count, heroes, team, pets, pet, pity, free, fates, beaten, tier, shelf, shelfAt, auto, cups, grudge, settled, tower, known: [...this.bowl.known], time: Math.round(this.time) }); }
-  static load(s) { let d = JSON.parse(s); if (d.v === 1) d = migrate(d); if (d.v !== 2 || !SECTS[d.sect]) return null; const g = new Game(undefined, d.sect, d.man); g.hero = Hero.load({ ...d.hero, sect: d.sect }); if (!d.seed) g.hero.gold += SEED; for (const k of ['quest', 'count', 'heroes', 'team', 'pets', 'pet', 'pity', 'free', 'fates', 'beaten', 'tier', 'shelf', 'shelfAt', 'time', 'cups', 'grudge', 'settled']) if (d[k] !== undefined) g[k] = d[k]; Object.assign(g.auto, d.auto); Object.assign(g.tower, d.tower); g.quest = Math.min(placeOf(d), g.quests.length - 1); g.bowl.known = new Set(d.known); g.fit(); return g; }
+  static load(s) { let d = JSON.parse(s); if (d.v === 1) d = migrate(d); if (d.v !== 2 || !SECTS[d.sect]) return null; const g = new Game(undefined, d.sect, d.man); g.hero = Hero.load({ ...d.hero, sect: d.sect }); if (!d.seed) g.hero.gold += SEED; for (const k of ['quest', 'count', 'heroes', 'team', 'pets', 'pet', 'pity', 'free', 'fates', 'beaten', 'tier', 'shelf', 'shelfAt', 'time', 'cups', 'grudge', 'settled']) if (d[k] !== undefined) g[k] = d[k]; Object.assign(g.auto, d.auto); Object.assign(g.tower, d.tower); moveIn(g.tower, d.tower, rankOf); g.quest = Math.min(placeOf(d), g.quests.length - 1); g.bowl.known = new Set(d.known); g.fit(); return g; }
   /** 할 일 한 단계를 마친다 */
   complete(ev) {
     const q = this.q, h = this.hero; if (q.give?.s) h.learn(this.sectSkills()[q.give.s - 1]); if (q.start) h.loot(makeItem(1, () => 0, { slot: 'weapon', type: this.weapon, min: 1 }), true); let join = null; if (q.hero) { join = q.hero; gain(this, 'hero', join); }
