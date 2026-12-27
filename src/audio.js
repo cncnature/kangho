@@ -13,15 +13,37 @@ const ORDER = (() => { const f = ['ui', 'hit', 'swing', 'crit', 'kill', 'dash', 
 /** 잇달아 날 때 사이에 두는 시간(ms). 떼로 맞을 때 소리가 뭉개지지 않게 한다 */
 const GAP = { hit: 45, kill: 60, crit: 80, swing: 80, threat: 160, scoop: 60, level: 1200 };
 const MAX = 26, NEAR = 14;
+/** 소리 없는 반 초짜리 WAV */
+const QUIET = () => { const n = 4000, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), t = (o, x) => [...x].forEach((c, i) => { b[o + i] = c.charCodeAt(0); }); t(0, 'RIFF'); d.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); t(36, 'data'); d.setUint32(40, n, true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); };
 export class Sound {
   constructor() { this.vol = 0.7; this.music = true; this.space = 'ear'; this.lite = false; this.last = {}; this.mood = 'title'; this.step = 0; this.on = null; this.miss = {}; this.bank = new Map(); this.live = 0; this.me = [0, 0, 0, 1]; }
   /** 소리를 미리 굽는다. 다른 일꾼에게 맡기고, 그럴 수 없는 곳에서는 짬짬이 하나씩 굽는다 */
   load() { if (this.loading) return; this.loading = true; const put = (k, i, b) => { const a = new AudioBuffer({ length: b.length, sampleRate: SR, numberOfChannels: 1 }); a.copyToChannel(b, 0); if (!this.bank.has(k)) this.bank.set(k, []); this.bank.get(k)[i] = a; }; const slow = () => { const q = ORDER.filter(([k, i]) => !this.bank.get(k)?.[i]), go = () => { const n = q.shift(); if (!n) return; put(...n, bake(...n)); setTimeout(go, 40); }; go(); }; try { const w = new Worker(new URL('./sfx.worker.js', import.meta.url), { type: 'module' }); w.onmessage = (e) => { if (e.data.end) w.terminate(); else put(e.data.k, e.data.i, e.data.b); }; w.onerror = () => { w.terminate(); slow(); }; w.postMessage(ORDER); } catch { slow(); } }
   /** 소리에 탈이 나도 놀이는 멈추지 않는다. 까닭은 한 번만 남긴다 */
   safe(f) { try { f(); } catch (e) { if (!this.bad) console.warn('소리를 내지 못함', e); this.bad = true; } }
-  start() { this.safe(() => this.open()); }
+  /** 손짓마다 부른다. 아이폰은 손짓 안에서만 소리를 열어 주고, 전화나 화면 잠금 뒤에는 닫힌 채로 둔다 */
+  start() { if (!this.rest) this.safe(() => (this.c ? this.wake() : this.open())); }
+  /** 닫힌 소리를 다시 연다. 세 번 손짓해도 안 열리면 소리판을 새로 만든다 */
+  wake() {
+    const c = this.c, n = performance.now(), again = () => { this.clk = null; c.resume()?.catch?.(() => {}); }; this.media();
+    if (c.state !== 'running') { if (n - (this.tryT ?? -1e9) > 1000) { this.tryT = n; if ((this.tries = (this.tries || 0) + 1) > 3) return this.renew(); } return again(); } this.tries = 0;
+    // 열렸다면서 시각이 멈춰 있으면 껐다 켠다
+    if (!this.clk) this.clk = [n, c.currentTime]; else if (n - this.clk[0] > 700) { if (c.currentTime === this.clk[1]) { this.clk = null; c.suspend().then(again).catch(() => {}); } else this.clk = [n, c.currentTime]; }
+  }
+  renew() { clearInterval(this.tm); this.c.close?.()?.catch?.(() => {}); this.c = this.on = this.old = this.clk = null; this.tries = this.live = 0; this.miss = {}; this.open(); }
+  /** 아이폰의 무음 스위치는 웹 소리를 기본으로 끈다. 영상처럼 들리는 소리로 알린다. 그 기능이 없는 옛 아이폰(iOS 16 이전)은 소리 없는 곡을 틀어 같은 효과를 낸다 */
+  media() {
+    const N = globalThis.navigator; if (!N) return; if (N.audioSession) { try { if (N.audioSession.type !== 'playback') N.audioSession.type = 'playback'; } catch { /* 막힌 곳에서는 기본대로 */ } return; }
+    if (!/iP(hone|ad|od)/.test(N.userAgent) && !(N.platform === 'MacIntel' && N.maxTouchPoints > 1)) return;
+    const a = (this.hum ??= Object.assign(new Audio(QUIET()), { loop: true })); a.setAttribute('playsinline', ''); if (a.paused) a.play()?.catch?.(() => {});
+  }
+  /** 게임이 멈추거나 화면을 떠날 때 소리도 멈춘다 */
+  hush(on) { this.safe(() => { this.clk = null; if (on) { this.c?.suspend()?.catch?.(() => {}); this.hum?.pause(); } else if (this.c) this.start(); }); }
+  pause(on) { this.rest = on; this.hush(on); }
+  /** 소리가 안 날 때 무엇이 막혔는지 */
+  get report() { const c = this.c; return c ? `${{ running: '열림', suspended: '닫힘', interrupted: '다른 앱이 씀' }[c.state] ?? c.state}, ${c.sampleRate / 1000}kHz, 효과음 ${this.bank.size}/${Object.keys(BOOK).length}, 음악 ${!this.music ? '꺼짐' : this.on?.s ? this.on.k : this.on ? '받는 중' : '없음'}${this.bad ? ', 오류 있음' : ''}` : '아직 열지 않음'; }
   open() {
-    if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; } this.load(); const c = this.c = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }), G = (v, to) => { const g = c.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, F = (type, f, to) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.connect(to); return b; };
+    this.media(); this.load(); const c = this.c = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }), G = (v, to) => { const g = c.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, F = (type, f, to) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.connect(to); return b; };
     // 마지막 문: 여러 소리가 겹쳐도 찢어지지 않게 누른다
     const l = c.createDynamicsCompressor(); l.threshold.value = -11; l.knee.value = 8; l.ratio.value = 12; l.attack.value = 0.003; l.release.value = 0.2; l.connect(c.destination); this.out = G(this.vol, l); this.fx = G(0.8, this.out); this.dk = G(1, this.out);
     // 큰 홀
