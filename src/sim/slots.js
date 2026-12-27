@@ -9,6 +9,7 @@ export class Slots {
   key(id) { return `${KEY}:${id}`; }
   get(id) { return this.s.get(this.key(id)); }
   put(id, v) { this.s.set(this.key(id), v); if (this.on !== id) { this.on = id; this.s.set(KEY + '-last', id); } }
+  del(id) { this.s.del(this.key(id)); }
   /** 캐릭터를 지운다. 첫 화면에서 되살릴 수 있게 한 벌 남기되, 더 멀리 간 사본이 이미 있으면 그쪽을 둔다. ! 는 예전의 하나뿐인 저장이 다시 살아나지 않게 하는 표시 */
   drop(id) { const k = this.key(id), now = this.info(id), old = this.info(id, this.s.get(k + '~')); if (now && !(old && (old.quest > now.quest || (old.quest === now.quest && old.lv > now.lv)))) this.fresh(id); this.s.set(k + '!', '1'); this.s.del(k); if (this.on === id) this.on = null; }
   /** 마지막에 하던 문파. 그 칸이 비었으면 남은 칸 */
