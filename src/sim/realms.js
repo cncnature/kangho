@@ -1,7 +1,7 @@
 // 2부 「열일곱 하늘」: 세계의 탑 원정, 다른 차원의 침공, 다른 문파를 고른 나, 이계 천마.
 // 고르지 않은 문파 하나하나가 다른 하늘이다. 그 하늘의 나는 이계 천마에게 붙들려 적으로 오고, 내가 그 문파도 실제로 키웠으면 그 캐릭터가 함께 싸우러 온다.
 // 저장하는 것은 모두 g.tower 안에 있다. tower.js 를 불러오지 않아야 서로 물리지 않는다.
-import { FOES, ZONES } from './data.js'; import { SECTS, SECT_IDS } from './sects.js'; import { heroName } from './who.js'; import { WORLDS, SKY } from './more/worlds.js';
+import { FOES, ZONES } from './data.js'; import { SECTS, SECT_IDS } from './sects.js'; import { heroName } from './who.js'; import { WORLDS, SKY } from './more/worlds.js'; import { warOf } from './guild.js';
 const TAU = Math.PI * 2, hyp = Math.hypot;
 export { SKY };
 export const realmFresh = () => ({ wd: {}, sky: {}, laws: [], law: null, mate: null, raid: null });
@@ -80,7 +80,7 @@ export function prowler(g, n) { if (n < 31 || n > 71 || n % 10 !== 1 || !g.tower
 const floorLv = (n) => Math.round(3 + n * 0.9);
 export const stageAt = (g, id) => g.tower.wd[id] || 0, done = (g, id) => stageAt(g, id) >= chap(id).st.length;
 /** 막혀 있으면 까닭, 갈 수 있으면 null */
-export function shutWhy(g, id, ranks) { const T = g.tower, c = chap(id), i = CHAPS.indexOf(c); if (T.top < c.gate) return `탑 ${c.gate}층을 깨면`; if (T.rank < c.rank) return `${ranks?.[c.rank]?.[0] ?? c.rank} 등급부터`; if (i && !done(g, CHAPS[i - 1].id)) return `${CHAPS[i - 1].n}의 일을 끝내면`; return null; }
+export function shutWhy(g, id, ranks) { const T = g.tower, c = chap(id), i = CHAPS.indexOf(c); if (Math.max(T.top, T.best || 0) < c.gate) return `탑 ${c.gate}층을 깨면`; if (T.rank < c.rank) return `${ranks?.[c.rank]?.[0] ?? c.rank} 등급부터`; if (i && !done(g, CHAPS[i - 1].id)) return `${CHAPS[i - 1].n}의 일을 끝내면`; return null; }
 /** 이야기가 기다리는 다음 곳 */
 export const nextChap = (g) => { const c = CHAPS.find((x) => !done(g, x.id)); return c && !shutWhy(g, c.id) ? c : null; };
 export function realmOf(g, id, s) { const c = chap(id), [kind, need, ttl] = c.st[s], first = s >= stageAt(g, id), lv = first ? Math.max(floorLv(c.gate), g.hero.lv - 2) : Math.max(3, g.hero.lv - 1), gate = kind === 'gate'; return { t: 'realm', c: id, s, kind, need, ttl, first, last: s === c.st.length - 1, lv, band: Math.min(9, Math.floor(lv / 10)), zone: c.zone, foes: c.foes, name: c.ttl, law: c.law || null, boss: gate ? vil(g, foeSect(g, id)) : kind === 'lord' ? (id === 'fall' && s === 3 ? 'wd_self' : c.boss) : null }; }
@@ -123,7 +123,7 @@ export const Realm = {
     if (raid) { if (f.last && first) { T.raid = { d: f.now, s: f.sect }; T.extra += 1; h.stones += 3; } } else if (first) { T.wd[f.c] = f.s + 1; if (f.last) { const c = chap(f.c); h.stones += 8; g.free.hero = (g.free.hero || 0) + 1; if (c.law && !T.laws.includes(c.law)) { T.laws.push(e.law = c.law); T.law ??= c.law; } e.ally = c.ally || null; if (e.ally) T.mate ??= e.ally; if (c.k === 'fall') T.extra += 10; } }
     g.fit(); this.emit('trial', e); if (up) this.emit('level', { up }); if (f.last && !raid) this.scene('e_' + f.c); },
   /** 문으로 들어서면 이어지는 다음 단계. 끝났으면 null */
-  after() { const f = this.fl; if (f?.trial !== 'realm' || f.last) return null; return f.c === 'raid' ? { ...raidOf(this.g, f.now, f.s + 1), sect: f.sect, boss: vil(this.g, f.sect) } : realmOf(this.g, f.c, f.s + 1); },
+  after() { const f = this.fl; if (f?.trial === 'guild') return f.last ? null : warOf(this.g, f.w, f.i, f.s + 1); if (f?.trial !== 'realm' || f.last) return null; return f.c === 'raid' ? { ...raidOf(this.g, f.now, f.s + 1), sect: f.sect, boss: vil(this.g, f.sect) } : realmOf(this.g, f.c, f.s + 1); },
   /** 하늘못 지키기: 버티는 동안 하나라도 남아야 한다 */
   stepGuard(dt, live, cap) { const f = this.fl, r = this.g.rng, l = this.pins.filter((p) => p.hp > 0); for (const p of this.pins) if (p.hp <= 0 && !p.gone) { p.gone = 1; this.emit('pin', { x: p.x, z: p.z, left: l.length }); } if (!l.length) return this.endTrial(false); f.got = Math.min(f.need, f.t); if (f.got >= f.need) return this.clearFloor(); if (live < cap + 4 && (f.wave -= dt) <= 0) { f.wave = 0.26; const p = l[Math.floor(r() * l.length)], a = Math.atan2(p.x, p.z) + (r() - 0.5) * 2.4, d = 20 + r() * 6, o = this.spawn(this.kind(), Math.sin(a) * d, Math.cos(a) * d, { aggro: true, elite: r() < 0.05 }); if (r() < 0.45) o.tg = p; } },
   /** 층 한가운데로 걸어 들어오는 다른 하늘의 나 */
