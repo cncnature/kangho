@@ -23,7 +23,7 @@ const ICE = [0.55, 0.8, 1.5], FIRE = [1.5, 0.8, 0.55], POI = [0.75, 1.35, 0.6], 
 
 export class View {
   constructor(canvas) { const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(52, 1, 0.3, 260); this.yaw = 0; this.pitch = 0.46; this.dist = 9.6; this.look = new THREE.Vector3(); this.crowds = {}; this.poses = new Map(); this.q = { px: 1, shadow: true, grass: 7000 }; this.wm = {}; this.stop = 0; this.zoom = 0; this.tmp = new THREE.Matrix4(); this.tw = new THREE.Matrix4(); this.trail = 0; this.glow = new Glow(this.r, this.scene, this.cam); }
-  async boot() { const [aw, am, props, sword] = await Promise.all(['anim_w', 'anim_m', 'props', 'w_jian'].map(load)); this.rigs = { anim_w: new Anim(aw), anim_m: new Anim(am) }; this.hand = { anim_w: aw.head.hand, anim_m: am.head.hand }; this.props = props; this.fx = new Fx(this.scene, { sword: weaponGeo(sword.a) }); }
+  async boot() { const [aw, am, props, sword] = await Promise.all(['anim_w', 'anim_m', 'props', 'w_jian'].map(load)); this.rigs = { anim_w: new Anim(aw), anim_m: new Anim(am) }; this.hand = { anim_w: aw.head.hand, anim_m: am.head.hand }; this.props = props; this.fx = new Fx(this.scene, { sword: weaponGeo(sword.a) }); this.size(); }
   /** 이 세계에서 주인공을 그리는 무리의 이름 */
   body(w = this.w) { return w.z.modern ? 'hunter' : this.heroModel(w.g); }
   /** 등급이 오르면 새 옷으로 갈아입는다 */
@@ -41,7 +41,7 @@ export class View {
   /** 줍는 물건, 수레, 깃발처럼 하나씩 놓는 것 */
   thing(k, name) { const T = this.things ??= {}; if (!T[k]) { T[k] = new THREE.Mesh(propGeo(this.props, name), new THREE.MeshLambertMaterial({ vertexColors: true })); T[k].castShadow = true; this.scene.add(T[k]); } T[k].userData.on = true; T[k].visible = true; return T[k]; }
   quality(q) { Object.assign(this.q, q); this.r.shadowMap.enabled = this.q.shadow; for (const c of Object.values(this.crowds)) c.mesh.castShadow = this.q.shadow; if (this.stage) { this.stage.sun.castShadow = this.q.shadow; if (this.stage.grassM) this.stage.grassM.count = Math.min(this.stage.grassM.instanceMatrix.count, this.q.grass); this.scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; }); } this.size(); }
-  size() { const W = innerWidth, H = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio, 2) * this.q.px); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.fov = W < H ? 66 : 52; this.cam.updateProjectionMatrix(); this.glow.on = !!this.q.glow; this.glow.size(W, H, this.r.getPixelRatio()); this.fx.pm.uniforms.px.value = H * Math.min(devicePixelRatio, 2) * this.q.px / 1.1; }
+  size() { const W = innerWidth, H = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio, 2) * this.q.px); this.r.setSize(W, H, false); this.cam.aspect = W / H; this.cam.fov = W < H ? 66 : 52; this.cam.updateProjectionMatrix(); this.glow.on = !!this.q.glow; this.glow.size(W, H, this.r.getPixelRatio()); if (this.fx) this.fx.pm.uniforms.px.value = H * Math.min(devicePixelRatio, 2) * this.q.px / 1.1; }
   pose(id, anim, first = 'idle') { let p = this.poses.get(id); if (!p || p.anim !== anim) { p = new Pose(anim).play(first, { at: Math.random() * 2 }); this.poses.set(id, p); } return p; }
   event(e) { // 화면에 보일 사건
     const fx = this.fx, w = this.w, P = w.P; switch (e.k) {
