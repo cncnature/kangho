@@ -131,7 +131,7 @@ export const Realm = {
   prowlDown(f) { this.boss = null; this.slow = 1; this.emit('bossdown', { type: f.type, x: f.x, z: f.z }); this.g.tower.ms += 6; this.toss(f, 'stone', { n: 3 }); this.free(f.type); this.fl.prowl = null; },
   // ── 하늘의 법. law 는 탑이 누르는 법, worn 은 내가 뒤집어 입은 법
   give(f, src) { let m = 1; if (this.law === 'glass') m *= 2; if (this.law === 'mute' && src === 'p') m *= 2; if (this.law === 'halo' && this.halo) m *= hyp(this.P.x - this.halo.x, this.P.z - this.halo.z) < this.halo.r ? 1.8 : 0.8; return m; },
-  take() { return this.law === 'glass' ? 2 : 1; },
+  harm() { return this.law === 'glass' ? 2 : 1; },
   /** 적이 쓰러진 자리에 피는 꽃 */
   bloom(f) { const r = this.g.rng; if (this.law === 'moss' && r() < 0.4 && !f.boss) { this.foeArea(f, { x: f.x, z: f.z, r: 2.4, delay: 1.1, mul: 0.8 }); this.emit('fx', { fx: 'cloud', x: f.x, z: f.z, r: 2, e: 'venom', life: 0.8, delay: 1.1, foe: 1 }); } else if (this.worn === 'moss' && r() < 0.2) { this.area({ x: f.x, z: f.z, r: 3, mul: 1.1, kb: 5, up: 3, e: 'venom', delay: 0.3 }); this.emit('fx', { fx: 'burst', x: f.x, z: f.z, r: 2.6, e: 'venom', delay: 0.3 }); } },
   stepLaw(dt) {
