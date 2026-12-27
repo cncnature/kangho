@@ -32,7 +32,7 @@ export function riftOf(g, now) { const r = riftDay(g, now); if (r.n >= RIFTS) re
 
 // ── 쌍문 경보: 60층부터 날마다 한 번, 같은 문이 두 세계에서 함께 터진다. 강호 쪽을 먼저 막으면 서울 쪽이 절반으로 준다
 export const TWIN = 40, TWINPAY = 20;
-export function twinOf(g, now) { const T = g.tower; if (T.top < 60) return null; if (T.twin?.d !== now) T.twin = { d: now, z: leak(g), m: 0, h: 0, got: 0 }; return T.twin; }
+export function twinOf(g, now) { const T = g.tower; if (Math.max(T.top, T.best || 0) < 60) return null; if (T.twin?.d !== now) T.twin = { d: now, z: leak(g), m: 0, h: 0, got: 0 }; return T.twin; }
 export function twinPay(g) { const T = g.tower, w = T.twin; if (!w || w.got || w.m < TWIN || !w.h) return false; w.got = 1; T.ms += TWINPAY; T.extra += 1; g.fit(); return true; }
 
 // ── 길드: E급부터 들어간다. 옮길 수 있고, 키우면 파견 자리와 벌이가 는다
@@ -78,7 +78,7 @@ export function walk(g, side, now) { const T = g.tower, o = T.oath && OATHS[T.oa
 export function breakOath(g) { const o = g.tower.oath; g.tower.oath = null; return o ? { id: o.id, stake: OATHS[o.id].stake } : null; }
 export const FIRST = 3; // 서울에 처음 온 날, 돌아가는 문이 다시 열리는 층
 /** 지금 이 세계를 떠날 수 없는 까닭. 떠날 수 있으면 null */
-export function sealed(g, from, to) { const a = !!ZONES[from]?.modern, b = !!ZONES[to]?.modern, T = g.tower; if (a === b) return null; if (T.oath) { const o = OATHS[T.oath.id]; return `${o.n}을 걷는 중입니다. ${o.d} (${T.oath.got}/${o.need})`; } if (a && T.top < FIRST && T.seen.seoul) return `탑의 ${FIRST}층을 깨야 강호로 가는 문이 열립니다. 지금 ${T.top}층까지 올랐습니다.`; return null; }
+export function sealed(g, from, to) { const a = !!ZONES[from]?.modern, b = !!ZONES[to]?.modern, T = g.tower; if (a === b) return null; if (T.oath) { const o = OATHS[T.oath.id]; return `${o.n}을 걷는 중입니다. ${o.d} (${T.oath.got}/${o.need})`; } if (a && Math.max(T.top, T.best || 0) < FIRST && T.seen.seoul) return `탑의 ${FIRST}층을 깨야 강호로 가는 문이 열립니다. 지금 ${T.top}층까지 올랐습니다.`; return null; }
 
 // ── 파견: 쉬는 제자를 도시로 보내 일을 시킨다
 export const JOB = 480, jobs = (g) => g.tower.guild?.lv || 1;

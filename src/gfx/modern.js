@@ -24,6 +24,17 @@ export const MODERN = {
   wd4: N({ sky: [0x060a18, 0x2c4c7c], fog: 0x1c2c4a, fd: [24, 88], sun: 0xe0ecff, si: 2.4, amb: [0xc8d8f8, 0x5a6480, 2.4], g: [0x3c4048, 0x484c56, 0x2c3038], wall: [0x4c5668, 0x9ab0d0, 0x5ac8ff], tile: 3.2, stars: 1, up: 0x7ac0ff }),
   wd5: N({ sky: [0x04142c, 0x1a5a6a], fog: 0x2a5a6c, fd: [24, 94], sun: 0xd8f8ff, si: 2.5, amb: [0xc8f0f0, 0x5a8090, 2.1], g: [0xb4c8d4, 0xc8dce4, 0x8aa4b4], wall: [0x8ab0c0, 0xd8f4f8, 0x5affc8], snow: 1, stars: 1 }),
   wd6: N({ sky: [0x8a98a8, 0xe0e8ee], fog: 0x9aa8b6, fd: [16, 66], sun: 0xf8faff, si: 1.8, amb: [0xd0dcea, 0x68788c, 1.5], g: [0xa0acba, 0xb0bcc8, 0x8492a2], wall: [0x7c8a9a, 0xd0dae4, 0xc8d8e8], snow: 1 }),
+  // 101층 너머: 별 셋, 마계 셋, 그리스, 로마, 북유럽, 하늘의 끝
+  hva0: N({ sky: [0x04061c, 0x2a6a9a], fog: 0x163450, fd: [22, 84], sun: 0xd0f0ff, si: 2.4, amb: [0xb8e0ff, 0x4a5a80, 2.3], g: [0x2c4460, 0x365274, 0x20324a], wall: [0x3a5a80, 0x8ae0ff, 0x6af0ff], stars: 1, tile: 3, up: 0x8af0ff }),
+  hva1: N({ sky: [0x0c0a14, 0x5a4a7a], fog: 0x2a2438, fd: [22, 84], sun: 0xf0e0ff, si: 2.4, amb: [0xd8ccf0, 0x5a5068, 2.3], g: [0x44424e, 0x504e5c, 0x343240], wall: [0x5a5868, 0xb0a0e0, 0xb08aff], stars: 1, tile: 2.2, up: 0xb08aff }),
+  hva2: N({ sky: [0x140a24, 0xb04a8a], fog: 0x4a2250, fd: [22, 84], sun: 0xffd8f0, si: 2.3, amb: [0xf0c4e4, 0x604468, 2.1], g: [0x4a3454, 0x5a4064, 0x38283f], wall: [0x5c3e68, 0xe080c0, 0xff8ae0], stars: 1, pools: [0x3a1450, 0xe07ae0], up: 0xff9ae8 }),
+  hvd0: N({ sky: [0x0e0204, 0x7a1810], fog: 0x3a0c0c, fd: [18, 74], sun: 0xffb090, si: 2.4, amb: [0xf0b0a0, 0x5c3030, 2.1], g: [0x40302e, 0x4e3a36, 0x2c2020], wall: [0x4a2e2c, 0xb03a2a, 0xff5a30], pools: [0x7a1404, 0xff6a20], up: 0xff6a30 }),
+  hvd1: N({ sky: [0x0c0418, 0x5a1a5a], fog: 0x2c1034, fd: [18, 74], sun: 0xf0c0ff, si: 2.2, amb: [0xe0b8f0, 0x54345c, 2.2], g: [0x3c2e44, 0x483852, 0x2a2032], wall: [0x46304e, 0x9a4ab0, 0xd05aff], stars: 1, tile: 2.6, up: 0xc06aff }),
+  hvd2: N({ sky: [0x0a0c0c, 0x4a5a44], fog: 0x222a24, fd: [18, 74], sun: 0xe0f0d0, si: 2.2, amb: [0xccd8c0, 0x4e5648, 2.2], g: [0x3c403a, 0x484c44, 0x2c302a], wall: [0x464c42, 0x90a070, 0xb0ff7a], tile: 2, up: 0x9aff8a }),
+  hvg: N({ sky: [0x3a7ac8, 0xffe8c0], fog: 0xd8dce0, fd: [30, 110], sun: 0xfff0d0, si: 2.4, amb: [0xe8ecf4, 0xa8a090, 1.4], g: [0xb8b4a8, 0xc6c2b6, 0x9a968a], wall: [0xc8c4b8, 0xe8d8a0, 0x7ac8ff], tile: 2.4, up: 0xfff0b0 }),
+  hvr: N({ sky: [0x5a3a6a, 0xffb060], fog: 0xd89868, fd: [28, 100], sun: 0xffd8a0, si: 2.5, amb: [0xf0d0b8, 0x8a6048, 1.5], g: [0xa08068, 0xb09078, 0x846650], wall: [0xa84838, 0xe8c070, 0xffc040], tile: 1.8, up: 0xffc060 }),
+  hvn: N({ sky: [0x06142c, 0x2a7a7a], fog: 0x1c4450, fd: [24, 90], sun: 0xd8f0ff, si: 2.4, amb: [0xc0e4ec, 0x4a6470, 2.1], g: [0x8a9ca8, 0xa0b2bc, 0x6c7e8a], wall: [0x5a4a3c, 0xc0a060, 0x5affc8], stars: 1, snow: 1 }),
+  hvz: N({ sky: [0x020204, 0x2a2440], fog: 0x0c0a18, fd: [22, 90], sun: 0xfff4e0, si: 2.4, amb: [0xd8d0f0, 0x4a4460, 2.2], g: [0x1c1a28, 0x282436, 0x12101a], wall: [0x2a2638, 0xe0c880, 0xfff0c0], stars: 1, tile: 5, up: 0xfff0c0 }),
   siege: N({ city: 1, sky: [0x14082c, 0xc84a5a], fog: 0x4a2444, fd: [36, 150], sun: 0xffd0c0, si: 2.6, amb: [0xf0c8e0, 0x8a6078, 2.6], g: [0x363a44, 0x40444f, 0x282b34], hill: 0x24142c, stars: 1, rift: 1, up: 0xff8a7a }),
   fall: N({ sky: [0x10040c, 0xa83a2a], fog: 0x4c1c1c, fd: [22, 86], sun: 0xffc0a0, si: 2.6, amb: [0xf0c0b0, 0x6a4048, 2.3], g: [0x4c4038, 0x5a4c40, 0x382e2c], wall: [0x5a4438, 0x9a3a2a, RED], stars: 1, rift: 1, up: 0xff6a4a }) };
 
@@ -45,6 +56,15 @@ const pipe = (b, l) => { for (const [x, h] of [[-0.8, 5], [0, 6.5], [0.8, 4.2]])
 const slab = (b, l, r) => { const h = 2 + r() * 5; b.push(0, h / 2 + 0.3 + r(), 0, r() * 6, 1, (r() - 0.5) * 0.5, (r() - 0.5) * 0.5); b.box(0, 0, 0, 1.4, h, 0.8, 0x1a1430); l.box(0, 0, 0.41, 0.1, h * 0.8, 0.02, VIO); b.pop(); };
 const ruin = (b, l, r) => { b.push(0, 0, 0, r() * 0.6, 1, (r() - 0.5) * 0.24, (r() - 0.5) * 0.24); const h = 4 + r() * 7; b.box(0, h / 2 - 1, 0, 5, h, 5, 0x9c8a74); for (let y = 1; y < h - 2; y += 1.7) for (let i = 0; i < 3; i++) b.box(-1.5 + i * 1.5, y, 2.52, 0.9, 1, 0.06, 0x3a3430); b.pop(); };
 const wisp = (b, l) => { b.push(0, 0, 0, 0, 1).lantern(3).pop(); l.ball(0.45, 2.6, 0, 0.17, 0x9ac0ff); };
+const pillar = (b, l, c, r, tall = 6, cap = 0xe8d8a0) => { const h = r && r() < 0.3 ? tall * (0.35 + r() * 0.3) : tall; b.box(0, 0.25, 0, 1.7, 0.5, 1.7, c); b.cyl(0, 0.5 + h / 2, 0, 0.52, 0.6, h, c, 12); if (h === tall) { b.box(0, h + 0.7, 0, 1.8, 0.45, 1.8, c); b.box(0, h + 1.05, 0, 2, 0.25, 2, cap); } };
+const temple = (b, l, c, roof, g) => { b.box(0, 0.3, 0, 8, 0.6, 5, c); for (const x of [-3.2, -1.1, 1.1, 3.2]) b.cyl(x, 2.9, 1.8, 0.34, 0.4, 4.6, c, 10); b.box(0, 2.9, -1.4, 7, 4.6, 1.2, c); b.box(0, 5.5, 0, 8.2, 0.7, 5.2, c); b.push(0, 6.4, 0, Math.PI / 4).geo(new THREE.ConeGeometry(5.6, 1.9, 4), roof).pop(); l.box(0, 2.2, -0.72, 1.6, 3, 0.06, g); };
+const arch = (b, l, c, g) => { for (const s of [1, -1]) b.box(s * 2.6, 3, 0, 1.8, 6, 2, c); b.box(0, 6.8, 0, 7.4, 1.8, 2.2, c); b.box(0, 7.9, 0, 7.8, 0.4, 2.6, 0xe0c080); l.box(0, 6.8, 1.12, 4.6, 0.3, 0.04, g); };
+const root = (b, l, r) => { let x = 0, y = 0, a = r() * 6; for (let i = 0; i < 6; i++) { const h = 2.2, t = 0.9 - i * 0.12; b.push(x, y + h / 2, 0, a, 1, 0.18, 0.18).cyl(0, 0, 0, t * 0.8, t, h + 0.3, 0x5a4636, 8).pop(); y += h * 0.95; x += S(a + i) * 0.4; } for (let i = 0; i < 4; i++) l.ball(S(i * 2) * 1.4, y - i * 1.1, C(i * 2) * 1.4, 0.13, 0x5affc8); };
+const hall = (b, l) => { b.box(0, 1.6, 0, 7, 3.2, 4.4, 0x4a3626); for (const s of [1, -1]) b.push(0, 4.2, s * 1.35, 0, 1, s * 0.75).box(0, 0, 0, 8, 0.3, 4, 0x2e3a40).pop(); l.box(0, 1.5, 2.22, 1.2, 2.2, 0.04, AMB); for (const s of [1, -1]) b.push(s * 4, 6.1, 0, 0, 1, 0, s * -0.5).box(0, 0, 0, 0.2, 1.8, 0.3, 0xc0a060).pop(); };
+const shardy = (c) => (b, l, r) => { for (let i = 0; i < 3; i++) { const h = 1.5 + r() * 4.5; l.push((i - 1) * 0.9, h / 2 - 0.2, r() - 0.5, r() * 6, 1, (r() - 0.5) * 0.5, (r() - 0.5) * 0.5).geo(new THREE.ConeGeometry(0.4, h, 5), c).pop(); } b.box(0, 0.15, 0, 2.6, 0.3, 1.6, 0x26324a); };
+const throne = (b, l, c, g) => { b.box(0, 0.4, 0, 3.2, 0.8, 3, c); b.box(0, 1.4, 0, 2, 1.2, 1.8, c); b.box(0, 4, -0.8, 2.2, 6.4, 0.5, c); for (const s of [1, -1]) b.push(s * 1.1, 7.6, -0.8, 0, 1, 0, s * -0.35).geo(new THREE.ConeGeometry(0.3, 2.4, 5), c).pop(); l.box(0, 5.4, -0.52, 0.9, 0.9, 0.04, g); };
+const rib = (b, l, c, g) => { for (const s of [1, -1]) for (let i = 0; i < 4; i++) b.push(s * (2 - i * 0.45), 1 + i * 1.5, 0, 0, 1, 0, s * (0.15 + i * 0.22)).box(0, 0, 0, 0.4, 1.8, 0.4, c).pop(); l.ball(0, 0.5, 0, 0.3, g); };
+const doorway = (b, l) => { for (const s of [1, -1]) b.box(s * 1.8, 3.4, 0, 0.5, 6.8, 0.6, 0x1a1826); b.box(0, 6.9, 0, 4.4, 0.5, 0.7, 0x1a1826); l.box(0, 3.3, 0, 0.1, 6.4, 0.1, 0xfff0c0); };
 /** 층계마다: rim 둘레에 두르는 것, mid 미궁이 아닌 층의 안쪽에 서는 것 [그리기, 반지름] */
 const BAND = [
   { rim: (b, l, r, i) => (i % 5 === 0 ? train(b, l, i % 2) : column(b, l, 0x7a8288, i % 2 ? CYAN : 0xe8c030)), mid: [(b, l) => column(b, l, 0x828a90, CYAN), 0.8], sign: ['막차 23:59', '타는 곳', '심연 방면', '출구 없음'] },
@@ -81,6 +101,19 @@ function signs(list) { const v = document.createElement('canvas'); v.width = 102
 /** 창문이 켜진 건물의 재질: 벽마다 칸을 나누고 칸마다 켜짐을 정한다 */
 const windows = () => { const m = new THREE.MeshLambertMaterial({ vertexColors: true }); m.onBeforeCompile = (s) => { s.uniforms.uTime = wind; s.vertexShader = 'varying vec3 wP; varying vec3 wN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n wP=position; wN=normal;'); s.fragmentShader = 'varying vec3 wP; varying vec3 wN; uniform float uTime; float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n' + s.fragmentShader.replace('#include <opaque_fragment>', 'if(abs(wN.y)<.5 && wP.y>3.4){ vec2 d=normalize(vec2(-wN.z,wN.x)); vec2 q=vec2(dot(wP.xz,d)/1.5,wP.y/2.1); vec2 c=floor(q),f=fract(q); float id=hh(c+floor(wN.xz*7.)*13.); float on=step(.52,id); float w=step(.14,f.x)*step(f.x,.86)*step(.2,f.y)*step(f.y,.82); vec3 k=mix(vec3(1.,.74,.42),vec3(.55,.8,1.),step(.8,fract(id*17.))); float fl=.8+.2*sin(uTime*.6+id*50.); outgoingLight=mix(outgoingLight,mix(vec3(.03,.045,.08),k*(.55+.7*fract(id*7.))*fl,on),w); }\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'window'; return m; };
 const plane = (g, x, y, z, ry, w, h, i) => { const s = S(ry), c = C(ry), n = g.p.length / 3, u = i % 2 / 2, v = 1 - (Math.floor(i / 2) % 8 + 1) / 8; for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { g.p.push(x + c * a * w / 2, y + b * h / 2, z - s * a * w / 2); g.u.push(u + (a + 1) / 4, v + (b + 1) / 16); } g.i.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+
+// 101층 너머의 풍경 열. 열여덟 번부터
+BAND.push(
+  { rim: (b, l, r, i) => (i % 3 ? shardy(0x5ad0ff)(b, l, r) : column(b, l, 0x34507a, 0x6af0ff, 8)), mid: [shardy(0x5ad0ff), 1.2] },
+  { rim: (b, l, r, i) => (i % 3 === 0 ? mast(b, l) : i % 3 === 1 ? press(b, l, VIO) : shardy(0xa07aff)(b, l, r)), mid: [press, 1.8] },
+  { rim: (b, l, r, i) => (i % 2 ? root(b, l, r) : shardy(0xff8ae0)(b, l, r)), mid: [shardy(0xff8ae0), 1.2] },
+  { rim: (b, l, r, i) => (i % 3 ? rib(b, l, 0x8a7468, 0xff5a30) : throne(b, l, 0x2c2022, 0xff5a30)), mid: [(b, l) => rib(b, l, 0x8a7468, 0xff5a30), 1.6] },
+  { rim: (b, l, r, i) => (i % 3 ? slab(b, l, r) : throne(b, l, 0x2a2034, VIO)), mid: [(b, l) => { b.push(0, 0, 0, 0, 0.5); l.push(0, 0, 0, 0, 0.5); throne(b, l, 0x2a2034, VIO); b.pop(); l.pop(); }, 1] },
+  { rim: (b, l, r, i) => (i % 3 ? shelf(b, l, r) : throne(b, l, 0x343a30, 0xb0ff7a)), mid: [(b, l, r) => pillar(b, l, 0x4c5248, r, 4, 0x90a070), 0.9] },
+  { rim: (b, l, r, i) => (i % 5 === 0 ? temple(b, l, 0xe0dcd0, 0xb86a4a, 0x7ac8ff) : pillar(b, l, 0xe0dcd0, r, 7)), mid: [(b, l, r) => pillar(b, l, 0xe4e0d4, r, 5), 0.9] },
+  { rim: (b, l, r, i) => (i % 4 === 0 ? arch(b, l, 0xc09070, 0xffc040) : pillar(b, l, 0xa84838, r, 6, 0xe0c080)), mid: [(b, l, r) => pillar(b, l, 0xb05040, r, 5, 0xe0c080), 0.9] },
+  { rim: (b, l, r, i) => (i % 4 === 0 ? hall(b, l) : root(b, l, r)), mid: [(b, l) => { b.box(0, 1.3, 0, 1.1, 2.6, 0.5, 0x6c7e8a); l.box(0, 1.5, 0.27, 0.12, 1.5, 0.02, 0x5affc8); l.box(0.16, 1.8, 0.27, 0.4, 0.1, 0.02, 0x5affc8); }, 0.8], pack: ['pineS1', 'pineS2', 'rockS1'] },
+  { rim: (b, l, r, i) => (i % 3 ? pillar(b, l, 0x3a364c, r, 8, 0xe0c880) : doorway(b, l)), mid: [doorway, 0] });
 
 function ground(st, T, R, r, w) {
   const Z = 1024, cv = document.createElement('canvas'); cv.width = cv.height = Z; const x = cv.getContext('2d'), W = (R + 26) * 2, k = Z / W, u = (v) => (v / W + 0.5) * Z; x.fillStyle = hx(T.g[0]); x.fillRect(0, 0, Z, Z);
