@@ -17,7 +17,10 @@ export class Sound {
   constructor() { this.vol = 0.7; this.music = true; this.space = 'ear'; this.lite = false; this.last = {}; this.mood = 'title'; this.step = 0; this.on = null; this.miss = {}; this.bank = new Map(); this.live = 0; this.me = [0, 0, 0, 1]; }
   /** 소리를 미리 굽는다. 다른 일꾼에게 맡기고, 그럴 수 없는 곳에서는 짬짬이 하나씩 굽는다 */
   load() { if (this.loading) return; this.loading = true; const put = (k, i, b) => { const a = new AudioBuffer({ length: b.length, sampleRate: SR, numberOfChannels: 1 }); a.copyToChannel(b, 0); if (!this.bank.has(k)) this.bank.set(k, []); this.bank.get(k)[i] = a; }; const slow = () => { const q = ORDER.filter(([k, i]) => !this.bank.get(k)?.[i]), go = () => { const n = q.shift(); if (!n) return; put(...n, bake(...n)); setTimeout(go, 40); }; go(); }; try { const w = new Worker(new URL('./sfx.worker.js', import.meta.url), { type: 'module' }); w.onmessage = (e) => { if (e.data.end) w.terminate(); else put(e.data.k, e.data.i, e.data.b); }; w.onerror = () => { w.terminate(); slow(); }; w.postMessage(ORDER); } catch { slow(); } }
-  start() {
+  /** 소리에 탈이 나도 놀이는 멈추지 않는다. 까닭은 한 번만 남긴다 */
+  safe(f) { try { f(); } catch (e) { if (!this.bad) console.warn('소리를 내지 못함', e); this.bad = true; } }
+  start() { this.safe(() => this.open()); }
+  open() {
     if (this.c) { if (this.c.state === 'suspended') this.c.resume(); return; } this.load(); const c = this.c = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }), G = (v, to) => { const g = c.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, F = (type, f, to) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.connect(to); return b; };
     // 마지막 문: 여러 소리가 겹쳐도 찢어지지 않게 누른다
     const l = c.createDynamicsCompressor(); l.threshold.value = -11; l.knee.value = 8; l.ratio.value = 12; l.attack.value = 0.003; l.release.value = 0.2; l.connect(c.destination); this.out = G(this.vol, l); this.fx = G(0.8, this.out); this.dk = G(1, this.out);
@@ -37,7 +40,8 @@ export class Sound {
   set(v, m, s = this.space) { this.vol = v; this.music = m; this.space = s; if (this.c) { this.out.gain.value = v; this.mg.gain.value = m ? 0.7 : 0; this.tg.gain.value = m ? 0.72 : 0; } }
   gate(k, ms) { const n = performance.now(); if (n - (this.last[k] || 0) < ms) return false; this.last[k] = n; return !!this.c && this.c.state === 'running'; }
   /** 소리 하나를 낸다. p 에 자리(x, z)가 있으면 그쪽에서 들린다. o.rate 는 빠르기 */
-  play(k, e, p, o = {}) {
+  play(k, e, p, o) { this.safe(() => this.emit(k, e, p, o)); }
+  emit(k, e, p, o = {}) {
     const n = nameOf(k, e); if (!n || !this.gate(n, GAP[n] ?? 90) || this.live >= MAX) return; const V = this.bank.get(n)?.filter(Boolean); if (!V?.length) return; const c = this.c, t = c.currentTime, [, , , , send, duck = 0] = BOOK[n], [x, z] = p?.x === undefined ? [0, 0] : this.hear(p.x, p.z), d = Math.hypot(x, z); if (d > 55) return;
     const s = c.createBufferSource(), g = c.createGain(); s.buffer = V[Math.floor(Math.random() * V.length)]; s.playbackRate.value = o.rate ?? 0.95 + Math.random() * 0.1; g.gain.value = (o.v ?? 1) * (0.88 + Math.random() * 0.12); s.connect(g); let tail = g;
     if (d > 1.2) { const f = c.createBiquadFilter(), pn = this.at(x, z, this.space === 'ear' && this.live < (this.lite ? 6 : NEAR) ? 'HRTF' : 'equalpower'); f.type = 'lowpass'; /* 멀거나 등 뒤에 있으면 조금 어둡다 */ f.frequency.value = 17000 / (1 + d / 16) * (z > 0 ? 1 - 0.4 * z / d : 1); const sd = c.createStereoPanner(); /* 낮은 소리는 귀가 방향을 잘 못 잡으므로 좌우를 조금 더 벌린다 */ sd.pan.value = 0.45 * x / d; g.connect(f).connect(pn).connect(sd); tail = sd; }
