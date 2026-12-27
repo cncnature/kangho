@@ -123,6 +123,6 @@
 | 이펙트 | `src/gfx/fx.js`, `src/gfx/fx2.js` |
 | 배경과 건물 | `src/gfx/stage.js`, `src/gfx/build.js` |
 | 화면 글과 창 | `src/ui/ui.js`, `src/ui/panels.js`, `src/ui/style.css` |
-| 소리 | `src/audio.js` |
+| 소리 | `src/sfx.js` (효과음 56가지를 파형으로 굽는 소리책), `src/sfx.worker.js`, `src/audio.js` (입체 음향, 홀의 울림, 음악) |
 
 `npm test`는 화면 없이 규칙을 검사하고, 자동 조작으로 이야기를 끝까지 돌려 봅니다. `tools`의 모델 굽기 도구를 다시 쓰려면 `CREDITS.md`의 원본을 `tools/ext`에 받아야 합니다. 게임을 고치는 데는 필요하지 않습니다.

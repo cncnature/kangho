@@ -11,7 +11,9 @@ let dots; const earth = () => (dots ??= `<svg viewBox="0 0 960 420" preserveAspe
 const p1 = (v) => (v * 100).toFixed(1).replace(/\.0$/, '') + '%';
 /** 101층 너머의 주인은 강호에서 본 얼굴을 쓰고 나온다. 그림이 없는 것은 도깨비 탈로 */
 const FACED = /^(?:[sm]_|mhero|inn$|smith$|healer$|merchant$|master$|granny$|seolha|yeonhwa|yahui|saran|heukgyo|jinryeong|jeok|mukryeon|gumiho|captain|cheonma|baekgol|warlord|guard|demon)/;
-export const godFace = (t, g) => { const m = FOES[t].m; return m === 'self' ? heroOf(g.sect, g.hero.lv, g.man) : FACED.test(m) ? m : 'demon'; };
+/** 따로 그린 신의 초상 */
+const DIVINE = { 유노: 'god_queen', 마르스: 'god_war', 아레스: 'god_war', 제우스: 'god_sky', 오딘: 'god_wise', 카오스: 'god_chaos' };
+export const godFace = (t, g) => { const m = FOES[t].m, n = +t.slice(4); if (n > 900 && DIVINE[FOES[t].n]) return DIVINE[FOES[t].n]; if (n > 200 && n <= 500 && !FACED.test(m)) return 'devil'; return m === 'self' ? heroOf(g.sect, g.hero.lv, g.man) : FACED.test(m) ? m : 'demon'; };
 export const System = {
   system(g, S = this.ys ??= { tab: 'me' }) {
     this.ys = { ...this.ys, ...S }; S = this.ys; if (!TABS.some(([k]) => k === S.tab)) S.tab = 'work'; if (!unlocked(g)) return this.log(`시스템은 ${OPEN}단부터 열립니다.`, '#9ad8ff'); const T = g.tower, h = g.hero, again = () => { this.cb.save(); this.system(g, S); }, rk = RANKS[T.rank][0], here = this.cb.world(), side = here?.z.modern ? 'h' : 'm', hub = here?.id === 'seoul', cap = C.statCap(g);

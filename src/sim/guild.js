@@ -18,7 +18,9 @@ const L = [
   ['제갈윤', '전술 자문', 3, 'mage', 'm3', 'm_jeonjin', 0x5ad0ff, '이긴 싸움만 나가면 집니다. 배울 게 없거든요.'], ['천세라', '유성의 활', 3, 'shot', 'w3', 'jinryeong', 0xffd87a, '별은 원래 떨어지는 거예요.'], ['독고준', '이름 없는 검', 3, 'blade', 'm3', 'm_hwasan', 0xff7ab0, '이름은 이긴 뒤에 말하지.'], ['비비안 노', '오페라의 유령손', 3, 'mage', 'w3', 'heukgyo', 0x9a6aff, '마지막 음은 당신이 쓰러지는 소리.'], ['하태웅', '산 하나', 3, 'tank', 'm3', 'm_magyo', 0xb0a080, '밀어 봐라.'], ['성가온', '기적의 손', 3, 'heal', 'w3', 'healer', 0xa0ffd8, '기적은 근무 시간에만 일어나요.'], ['미레유 강', '장미 결투사', 3, 'blade', 'w3', 'jeokryeon', 0xff3a5a, '예의 바르게 이겨 드리죠.'],
   ['운령', '구름 위의 은둔자', 4, 'mage', 'w3', 'gumiho', 0xffb0f0, '천 년 만에 내려왔더니 커피가 생겼더구나.'], ['무휼', '왕관을 버린 창', 4, 'blade', 'm3', 'mhero2', 0xffd050, '왕은 줄을 서지 않는다더군. 그래서 그만뒀다.'], ['세이렌 윤', '바다를 부르는 목소리', 4, 'heal', 'w3', 'jeokwol', 0x5affe0, '들리면 이미 늦었어요.'],
   ['홍이연', '협회를 나온 조사관', 4, 'shot', 'suit', 'inn', 0xff7a50, '서류는 그만 쓸래요. 이제 직접 갈 거예요.', 'guide'], ['단아람', '망치를 든 장인', 4, 'tank', 'work', 'smith', 0xffb040, '내가 만든 갑옷은 내가 제일 잘 입어요.', 'maker'], ['서하은', '현장으로 나온 연구원', 4, 'mage', 'lab', 'healer', 0x8ae0ff, '가설은 맞아 봐야 알죠. 아, 때려 봐야요.', 'lab']];
-export const ROSTER = {}; L.forEach(([n, t, q, role, b, h, c, say, folk], i) => { ROSTER['gm_' + i] = { id: 'gm_' + i, n, t, q, role, m: `hx_${b}+${h}#${c.toString(16)}`, p: folk ? 'f_' + folk : h, c, say, folk: folk || null }; });
+/** 새로 그린 초상을 쓰는 사람들 */
+const PIC = { 차예진: 'rec1', 권태산: 'rec2', 성가온: 'rec3', 무휼: 'rec4', '비비안 노': 'rec5', 남궁현: 'rec6' };
+export const ROSTER = {}; L.forEach(([n, t, q, role, b, h, c, say, folk], i) => { ROSTER['gm_' + i] = { id: 'gm_' + i, n, t, q, role, m: `hx_${b}+${h}#${c.toString(16)}`, p: folk ? 'f_' + folk : PIC[n] ?? h, c, say, folk: folk || null }; });
 export const HEROINE = Object.fromEntries(Object.values(ROSTER).filter((r) => r.folk).map((r) => [r.folk, r.id]));
 const POOL = Object.values(ROSTER).filter((r) => !r.folk);
 /** 계약 용병: 싸움 다섯 번 동안 자리를 채운다 */
