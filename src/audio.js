@@ -1,7 +1,9 @@
 // 소리판: 소리책(sfx.js)에서 구운 파형을 적이 있는 자리에 놓고, 큰 홀의 울림과 음악을 함께 섞는다.
 import { BOOK, SR, bake, hall, nameOf } from './sfx.js';
 /** public/music 에 실제로 있는 곡. 새 곡을 넣으면 여기에 이름을 더한다 */
-const HAVE = new Set(['seoul', 'tower', 'lord', 'murim', 'invasion', 'demon']);
+const HAVE = new Set(['title', 'town', 'murim', 'boss', 'seoul', 'tower', 'lord', 'invasion', 'demon', 'gods', 'guild', 'war', 'ending']);
+/** 싸움 곡은 조용한 앞머리를 건너뛰고 크게 몰아치는 데(초)부터 시작한다. 되풀이될 때는 처음부터 다 흐른다 */
+const FROM = { boss: 104, lord: 64, war: 66, gods: 57, demon: 51, invasion: 90, murim: 69 };
 /** 자리마다 듣고 싶은 곡의 순서. 앞의 곡이 없으면 다음 곡을, 아무것도 없으면 합성한 관현악을 듣는다 */
 const TRACKS = { title: ['title', 'seoul'], town: ['town'], field: ['murim'], boss: ['boss', 'lord'], seoul: ['seoul'], tower: ['tower'], lord: ['lord'], invasion: ['invasion'], demon: ['demon'], gods: ['gods', 'tower'], guild: ['guild', 'seoul'], war: ['war', 'lord'], ending: ['ending', 'gods', 'seoul'] };
 /** 합성 관현악: 한 박의 길이, 힘(0 고요 ~ 3 결전), 네 마디의 화음 자리 */
@@ -22,7 +24,7 @@ export class Sound {
     // 큰 홀
     const h = hall(this.lite ? 1.5 : 2.4), hb = c.createBuffer(2, h[0].length, SR); h.forEach((b, i) => hb.copyToChannel(b, i)); const cv = c.createConvolver(); cv.buffer = hb; cv.connect(G(0.9, this.out)); this.hall = F('highpass', 160, cv);
     // 음악 넓히기: 좌우의 차이만 키우고(가운데의 북과 저음은 그대로), 늦게 도는 소리를 등 뒤 양쪽에 놓는다
-    this.tg = G(this.music ? 0.72 : 0); this.mg = G(this.music ? 0.7 : 0); const sum = G(1); this.tg.connect(sum); this.mg.connect(sum); sum.channelCount = 2; sum.channelCountMode = 'explicit'; sum.connect(this.dk); const sp = c.createChannelSplitter(2), mr = c.createChannelMerger(2), sd = F('highpass', 220, G(1)), L = G(0.5, sd), R = G(-0.5, sd); sum.connect(sp); sp.connect(L, 0); sp.connect(R, 1); this.wide = G(1, null); sd.connect(this.wide); this.wide.connect(G(0.55, null)).connect(mr, 0, 0); this.wide.connect(G(-0.55, null)).connect(mr, 0, 1); mr.connect(this.dk);
+    this.tg = G(this.music ? 0.72 : 0); this.mg = G(this.music ? 0.7 : 0); const sum = G(1); this.tg.connect(sum); this.mg.connect(sum); sum.channelCount = 2; sum.channelCountMode = 'explicit'; sum.connect(this.dk); const sp = c.createChannelSplitter(2), mr = c.createChannelMerger(2), sd = F('highpass', 220, G(1)), L = G(0.5, sd), R = G(-0.5, sd); sum.connect(sp); sp.connect(L, 0); sp.connect(R, 1); this.wide = G(1, null); sd.connect(this.wide); this.wide.connect(G(0.2, null)).connect(mr, 0, 0); this.wide.connect(G(-0.2, null)).connect(mr, 0, 1); mr.connect(this.dk);
     if (!this.lite) for (const [ch, x, d] of [[0, -1, 0.023], [1, 1, 0.031]]) { const p = this.at(x * 2, 1.7, 'HRTF'), dl = c.createDelay(0.1), g = G(0.2, null); dl.delayTime.value = d; sp.connect(dl, ch); dl.connect(F('highpass', 320, F('lowpass', 5200, g))); g.connect(p); p.connect(this.dk); }
     this.next = c.currentTime + 0.1; this.tm = setInterval(() => this.sched(), 90);
   }
@@ -43,8 +45,8 @@ export class Sound {
   }
   /** 큰 소리가 날 때 음악이 잠깐 물러선다 */
   duck(a, d) { const g = this.dk.gain, t = this.c.currentTime; if (t < (this.dt || 0) && a <= this.da) return; this.da = a; this.dt = t + d * 0.45; g.cancelScheduledValues(t); g.setTargetAtTime(1 - a, t, 0.025); g.setTargetAtTime(1, this.dt, 0.35); }
-  /** 지금 자리의 곡으로 바꾼다. 풀어 둔 곡은 하나만 들고 있어 휴대폰의 기억을 아낀다. 곡이 흐르고 있으면 true */
-  track() { const k = this.music ? (TRACKS[this.mood] || []).find((n) => HAVE.has(n) && !this.miss[n]) : null, c = this.c; if (this.on?.k !== k) { const o = this.on; this.on = null; if (o?.s) { o.g.gain.setTargetAtTime(0, c.currentTime, 0.35); o.s.stop(c.currentTime + 2); } if (k) { const n = this.on = { k, t: c.currentTime }; fetch(`./music/${k}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => c.decodeAudioData(b)).then((b) => { if (this.on !== n) return; n.s = c.createBufferSource(); n.g = c.createGain(); n.s.buffer = b; n.s.loop = true; n.g.gain.value = 0; n.g.gain.setTargetAtTime(1, c.currentTime, 0.6); n.s.connect(n.g).connect(this.tg); n.s.start(); }).catch(() => { this.miss[k] = 1; if (this.on === n) this.on = null; }); } } return !!this.on && (!!this.on.s || c.currentTime - this.on.t < 5); /* 곡을 받는 5초 동안은 조용히 기다린다 */ }
+  /** 지금 자리의 곡으로 바꾼다. 새 곡이 준비될 때까지 앞 곡이 이어지고, 풀어 둔 곡은 하나만 남긴다. 합성 관현악이 필요 없으면 true */
+  track() { const k = this.music ? (TRACKS[this.mood] || []).find((n) => HAVE.has(n) && !this.miss[n]) : null, c = this.c; if (this.on?.k !== k) { const old = this.on?.s ? this.on : this.old, n = this.on = k ? { k, t: c.currentTime } : null, end = () => { if (this.old?.s) { this.old.g.gain.setTargetAtTime(0, c.currentTime, 0.35); this.old.s.stop(c.currentTime + 2); } this.old = null; }; this.old = old; if (!k) end(); else fetch(`./music/${k}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))).then((b) => (this.on === n ? c.decodeAudioData(b) : null)).then((b) => { if (this.on !== n) return; end(); const at = FROM[k] || 0; n.s = c.createBufferSource(); n.g = c.createGain(); n.s.buffer = b; n.s.loop = true; n.g.gain.value = 0; n.g.gain.setTargetAtTime(1, c.currentTime, at ? 0.12 : 0.5); n.s.connect(n.g).connect(this.tg); n.s.start(0, at); }).catch(() => { this.miss[k] = 1; if (this.on === n) { this.on = null; end(); } }); } return !!this.on && (!!this.on.s || !!this.old || c.currentTime - this.on.t < 5); /* 첫 곡을 받는 5초 동안은 조용히 기다린다 */ }
   /** 관현악의 한 음. 반음 k 만큼 옮기고 좌우의 자리에 앉힌다 */
   note(t, n, k, v, pan = 0, d = 9) { const b = this.bank.get(n)?.[0]; if (!b) return; const c = this.c, s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner(), w = c.createGain(); s.buffer = b; s.playbackRate.value = 2 ** (k / 12); g.gain.setValueAtTime(v, t); g.gain.setTargetAtTime(0, t + d, 0.16); p.pan.value = pan; w.gain.value = BOOK[n][4] * (this.music ? 0.5 : 0); s.connect(g).connect(p); p.connect(this.mg); p.connect(w).connect(this.hall); s.onended = () => p.disconnect(); s.start(t); s.stop(t + Math.min(d + 1.2, b.duration / s.playbackRate.value)); }
   /** 곡 파일이 없을 때의 전쟁 서사곡: 첼로의 몰아치는 되풀이, 큰북, 현과 합창의 화음, 네 마디를 걸어 오르는 주제 */

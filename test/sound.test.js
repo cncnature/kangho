@@ -15,3 +15,4 @@ test('놀이가 부르는 이름은 모두 소리책에 있다', () => {
 });
 test('적이 있는 쪽에서 들린다: 오른쪽은 +, 앞은 -', () => { const s = new Sound(); s.ear(10, 5, 0, -1); const at = (x, z) => s.hear(x, z).map((v) => Math.round(v * 1e6) / 1e6 + 0); assert.deepEqual(at(13, 5), [3, 0]); assert.deepEqual(at(10, 1), [0, -4]); assert.deepEqual(at(10, 9), [0, 4]); s.ear(0, 0, 2, 0); assert.deepEqual(at(0, 3), [3, 0]); assert.deepEqual(at(5, 0), [0, -5]); });
 test('홀의 울림은 좌우가 다르고 잦아든다', () => { const [l, r] = hall(1); assert.notDeepEqual(l, r); const e = (b, i, j) => b.slice(i, j).reduce((a, x) => a + x * x, 0); assert.ok(e(l, 0, SR / 4) > 50 * e(l, SR * 0.75, SR)); });
+test('자리마다 부르는 곡이 모두 폴더에 있다', () => { const src = fs.readFileSync('src/audio.js', 'utf8'), have = [...src.match(/HAVE = new Set\(\[(.*?)\]/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]); assert.equal(have.length, 13); for (const k of have) assert.ok(fs.existsSync(`public/music/${k}.mp3`), k); });
