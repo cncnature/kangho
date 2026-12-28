@@ -66,5 +66,5 @@ if __name__ == '__main__':
     for i, k in enumerate(sys.argv[1:] or O):
         o = f'/tmp/zi/card/{k}.png'
         if os.path.exists(o): continue
-        t = '/tmp/zi/card/_t.png'; subprocess.run(['bash', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen.sh'), t, str(3000 + list(O).index(k)), '480x576', '8', prompt(k)], stdout=subprocess.DEVNULL)
+        t = '/tmp/zi/card/_t.png'; subprocess.run(['bash', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen.sh'), t, str(3000 + list(O).index(k)), '400x480', '6', prompt(k)], stdout=subprocess.DEVNULL)
         if os.path.exists(t): os.rename(t, o); print(k)
