@@ -3,13 +3,13 @@ import * as THREE from 'three';
 import { unpack, Anim, Pose, Crowd, geometry, wind } from './crowd.js';
 import { Stage, propGeo } from './stage.js'; import { Fx } from './fx.js';
 import { FOES, NPCS, npcsOf, RARITY } from '../sim/data.js'; import { HEROES, PETS } from '../sim/roster.js'; import { chief, REL } from '../sim/homes.js'; import { GEMS } from '../sim/forge.js';
-import { tierOf } from '../sim/tower.js'; import { SECTS } from '../sim/sects.js'; import { compose } from './hunter.js'; import { Glow } from './glow.js'; import { ALLIES, LAWS, kinModel } from '../sim/realms.js'; import { ROSTER } from '../sim/guild.js';
+import { tierOf } from '../sim/tower.js'; import { SECTS } from '../sim/sects.js'; import { compose } from './hunter.js'; import { styleOf } from './hair.js'; import { Glow } from './glow.js'; import { ALLIES, LAWS, kinModel } from '../sim/realms.js'; import { ROSTER } from '../sim/guild.js';
 /** 적의 모델. 탑의 끝에서는 내 모습을, 90층에서는 먼저 오른 사형의 모습을 쓴다 */
 const foeModel = (t, g) => { const m = FOES[t].m ?? t; return m === 'self' ? heroOf(g.sect, g.hero.lv, g.man) : m === 'jin' ? (g.sect === 'magyo' ? 'm_jeonjin' : 'm_magyo') : m; };
 export const allyModel = (id, g) => HEROES[id]?.m ?? ALLIES[id]?.m ?? ROSTER[id]?.m ?? (id.startsWith('kin_') ? kinModel(g, id) : null) ?? (FOES[id] ? foeModel(id, g) : 'p_' + id);
 /** 현세계의 몸 이름: 몸+머리#빛깔 */
 const hunterModel = (g) => `hx_${g.man ? 'm' : 'w'}${tierOf(g)}+${heroOf(g.sect, g.hero.lv, g.man)}#${SECTS[g.sect].col.toString(16)}`;
-const cache = new Map(); export const load = (n) => { let p = cache.get(n); if (!p) { const k = n.match(/^(.+)\+(.+?)(?:#(.+))?$/); p = k ? Promise.all([load(k[1]), load(k[2])]).then(([a, b]) => compose(a, b, parseInt(k[3] ?? '4ac8ff', 16))) : fetch(new URL(`m/${n}.bin`, document.baseURI)).then((r) => { if (!r.ok) throw new Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(unpack); cache.set(n, p); p.catch(() => cache.delete(n)); } return p; };
+const cache = new Map(); export const load = (n) => { let p = cache.get(n); if (!p) { const k = n.match(/^(.+)\+(.+?)(?:#(.+))?$/); p = k ? Promise.all([load(k[1]), load(k[2])]).then(([a, b]) => compose(a, b, parseInt(k[3] ?? '4ac8ff', 16), /^hx_m/.test(k[1]) ? styleOf(k[2]) : null)) : fetch(new URL(`m/${n}.bin`, document.baseURI)).then((r) => { if (!r.ok) throw new Error(n + ' ' + r.status); return r.arrayBuffer(); }).then(unpack); cache.set(n, p); p.catch(() => cache.delete(n)); } return p; };
 const WCOL = { stick: 'w_stick', staff: 'w_staff', jian: 'w_jian', dao: 'w_dao', spear: 'w_spear', great: 'w_great', fan: 'w_fan', scythe: 'w_scythe', gauntlet: 'w_gauntlet', dagger: 'w_dagger', flute: 'w_flute', whisk: 'w_whisk', axe: 'w_axe', darts: 'w_darts', demon: 'w_demon' };
 const ATT = [['sliceD', 1.0, 0.36], ['sliceH', 1.067, 0.36], ['chop', 1.067, 0.42], ['spin', 2.4, 0.5]], FIST = [['jab', 0.8], ['cross', 0.9], ['jab', 0.8], ['slam', 1.2]];
 /** 문파 주인공의 모습. 개방은 경지가 오르면 옷이 바뀐다 */
