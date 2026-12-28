@@ -3,6 +3,8 @@ import { SKILLS, REALMS, MAXLV } from './data.js'; import { SECTS } from './sect
 export const GODLV = 100, WAR = 501, HUMAN = REALMS.findIndex(([l]) => l >= GODLV) - 1; // 승천하는 단, 신과의 전쟁이 시작되는 층, 사람의 마지막 경지
 /** 지금 오를 수 있는 가장 높은 단 */
 export const capOf = (T) => (peak(T) >= GODLV ? Math.min(MAXLV, peak(T)) : GODLV - 1);
+/** 단이 문턱에 걸렸을 때 할 일. 걸리지 않았으면 null */
+export function capNote(g) { const h = g.hero, p = peak(g.tower); if (h.lv < h.top || h.lv >= MAXLV) return null; const f = Math.max(GODLV, p + 1); return { f, lv: h.lv, up: Math.max(GODLV, h.lv + 1), left: f - p }; }
 // ── 신급 무공. 경지마다 하나씩 저절로 깨친다
 const ART = {
   gd_step: [100, { n: '구름을 딛는 발', e: 'blade', c: 0xbfe8ff, mp: 18, cd: 6, mul: 5, clip: 'sliceH', d: '구름 한 장을 밟고 나아가며 지나온 길을 모두 벤다.', acts: [{ a: 'dash', len: 9, r: 2.2, k: 0.6 }, { a: 'nova', r: 6, k: 0.45, kb: 7, up: 4, d: 0.3 }] }],
@@ -27,9 +29,9 @@ export function ascend(g) { const h = g.hero, T = g.tower; T.god = 1; h.cap = ca
 export function repay(g) { const h = g.hero, T = g.tower; h.cap = capOf(T); if (T.god || peak(T) < GODLV) return 0; T.god = 1; const was = h.lv; h.lv = Math.max(h.lv, GODLV, h.cap); h.xp = 0; awaken(h); return h.lv - was; }
 // ── 신위: 신들의 층에서는 경지가 모자란 만큼 눌린다
 export const needLv = (n) => (n < WAR ? 0 : REALMS.findLast(([l]) => l < n)[0]);
-/** 모자란 경지의 수 */
 /** 신살 무기는 모자란 신위를 꿰뚫는다 */
 const cutOf = (h) => { const t = h.gear?.weapon?.god?.[1]; return t === undefined ? 0 : TIERS[t].cut; };
+/** 모자란 경지의 수 */
 export function short(h, n) { if (n < WAR) return 0; const need = needLv(n); return Math.max(0, REALMS.filter(([l]) => l > h.lv && l <= need).length - cutOf(h)); }
 export const press = (s) => [1 - 0.15 * Math.min(4, s), 1 + 0.15 * Math.min(4, s)];
 /** 꺾은 신의 수와 모든 신의 수 */
