@@ -17,7 +17,7 @@ const ATT = [['sliceD', 1.0, 0.36], ['sliceH', 1.067, 0.36], ['chop', 1.067, 0.4
 const bosses = (w) => { const l = [chief(w.id, w.g.sect)].filter(Boolean), q = w.g.quests; for (let i = w.g.quest; i < q.length && i < w.g.quest + 8; i++) if (q[i].zone === w.id && q[i].boss) l.push(q[i].boss); return l; };
 export const heroOf = (sect, lv, man) => (sect === 'gaebang' ? (man ? 'm' : '') + (lv >= 18 ? 'hero2' : lv >= 6 ? 'hero1' : 'hero0') : (man ? 'm_' : 's_') + sect);
 /** 현세에서는 요즘 옷을 입은 초상을 쓴다. 아직 그리지 않은 얼굴은 강호 초상 그대로 */
-export const MODERN_FACES = new Set(['m_magyo']);
+export const MODERN_FACES = new Set(['m_ami', 'm_gollyun', 'm_hwasan', 'm_hyeolgyo', 'm_magyo', 'm_mudang', 'mhero0', 'mhero1', 'mhero2']);
 export const faceIn = (m, modern) => (modern && MODERN_FACES.has(m) ? 'x_' + m : m);
 const weaponGeo = (a) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(a.nor, 4, true)); const o = new Float32Array(a.col.length / 4 * 3); for (let i = 0, k = 0; i < a.col.length; i += 4) for (let j = 0; j < 3; j++) o[k++] = Math.pow(a.col[i + j] / 255, 2.2); g.setAttribute('color', new THREE.BufferAttribute(o, 3)); g.setIndex(new THREE.BufferAttribute(a.idx, 1)); return g; };
 const tint = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
