@@ -7,7 +7,7 @@ export const xpFor = (lv) => Math.round(lv < GODLV ? 22 * Math.pow(lv, 1.62) + 1
 export const realmOf = (lv) => { let r = 0; REALMS.forEach(([l], i) => { if (lv >= l) r = i; }); return r; };
 const pick = (a, r) => a[Math.min(a.length - 1, Math.floor(r() * a.length))];
 const BASE = { atk: 1, hp: 1, mp: 1, haste: 1, move: 1 }; // calc 가 따로 더하는 것
-let uid = 1; export const BAG = 60, BAR = 24; // 가방 칸, 무공 단축 칸
+let uid = 1; export const BAG = 60, BAR = 60; // 가방 칸, 무공 단축 칸
 export function makeItem(lv, r, { slot, min = 0, luck = 0, type, like } = {}) {
   slot ??= pick(['weapon', 'weapon', 'armor', 'armor', 'helm', 'boots', 'neck', 'ring'], r); const x = r() + luck; const q = Math.max(min, x > 1.18 ? 4 : x > 0.965 ? 3 : x > 0.83 ? 2 : x > 0.5 ? 1 : 0); const pw = (1 + lv * 0.42) * (1 + q * 0.17), nm = Math.min(5, q + (lv > 14 ? 1 : 0));
   const it = { id: uid++, slot, q, lv, up: 0, aff: {}, sock: Math.min(slot === 'weapon' || slot === 'armor' ? 3 : slot === 'helm' || slot === 'boots' ? 2 : 1, Math.max(0, q - 1) + (r() < 0.4 ? 1 : 0)), gems: [] };
@@ -42,12 +42,10 @@ export class Hero {
   upgrade(slot, r = Math.random) { return forge(this, this.gear[slot], r) === 'ok'; }
   learn(id) { if (this.skills[id]) this.skills[id] = Math.min(MAXSK, this.skills[id] + 1); else { this.skills[id] = 1; this.seat(id); } this.calc(); }
   drink(e, r) { let f = e.f; if (!f) { const x = r(); f = x < 0.12 ? { hp: -0.05 } : x < 0.4 ? { hp: 0.2 } : x < 0.7 ? { atk: 0.13 } : { atk: 0.08, hp: 0.08, mp: 0.08 }; } for (const k in f) this.perm[k] = (this.perm[k] || 0) + f[k]; this.calc(); this.hp = this.maxHp; this.mp = this.maxMp; return f; }
-  /** 아직 못 배운 제 문파와 강호 무공의 수. 그만큼은 칸을 남겨 둔다 */
-  mine() { return Object.keys(SKILLS).filter((k) => !this.skills[k] && (!SKILLS[k].sect || SKILLS[k].sect === this.sect)).length; }
   /** 탑과 신급의 무공은 칸이 차 있으면 다른 문파의 가장 약한 무공과 자리를 바꾼다 */
-  seat(id) { if (this.slots.length < BAR) return this.slots.push(id); if (!['tower', 'god'].includes(SKILLS[id].sect)) return 0; const l = this.slots.filter((k) => SECTS[SKILLS[k].sect] && SKILLS[k].sect !== this.sect).sort((a, b) => SKILLS[a].mul - SKILLS[b].mul); if (l.length) this.slots[this.slots.indexOf(l[0])] = id; return l.length; }
+  seat(id) { if (this.slots.length < BAR) return this.slots.push(id); if (SECTS[SKILLS[id].sect] && SKILLS[id].sect !== this.sect) return 0; const l = this.slots.filter((k) => SECTS[SKILLS[k].sect] && SKILLS[k].sect !== this.sect).sort((a, b) => SKILLS[a].mul - SKILLS[b].mul); if (l.length) this.slots[this.slots.indexOf(l[0])] = id; return l.length; }
   /** 아직 못 배운 제 문파 무공은 경지에 맞춰 차례로 나온다 */
-  canArt(k) { const s = SKILLS[k], a = SECTS[this.sect].sk; if (SECTS[s.sect] && s.sect !== this.sect) return this.lv >= [0, 18, 26, 40][s.tier] && Object.keys(this.skills).length + this.mine() < BAR; /* 만류귀종: 초절정부터 다른 문파의 무공으로 빈칸을 채운다 */ return s.sect === this.sect && this.lv >= [0, 1, 12, 28][s.tier] && a.every((x) => !(SKILLS[x].tier < s.tier) || this.skills[x]); }
+  canArt(k) { const s = SKILLS[k], a = SECTS[this.sect].sk; if (SECTS[s.sect] && s.sect !== this.sect) return this.lv >= [0, 18, 26, 40][s.tier]; /* 만류귀종: 초절정부터 다른 문파의 무공도 모두 익힐 수 있다. 칸이 모자라면 무공 창에서 바꿔 쓴다 */ return s.sect === this.sect && this.lv >= [0, 1, 12, 28][s.tier] && a.every((x) => !(SKILLS[x].tier < s.tier) || this.skills[x]); }
   /** 다 익힌 비급은 빼고, 셋이 안 되면 영약으로 채운다. 무공을 거의 다 익히면 고를 비급이 모자란다 */
   brim(l, r) { const o = l.filter((x) => x.kind !== 'book' || (this.skills[x.id] || 0) < MAXSK), p = ELIXIRS.filter((e) => !o.some((x) => x.id === e.id)); while (o.length < 3) o.push({ kind: 'pill', id: p.splice(Math.floor(r() * p.length), 1)[0].id }); return o; }
   offer(kind, r, lv) { if (kind === 'book') { const p = Object.keys(SKILLS).filter((k) => (this.skills[k] || 0) < MAXSK && (this.skills[k] || !SKILLS[k].sect || this.canArt(k))).map((k) => [k, (this.skills[k] ? 1 : 0) + (r() - 0.5) * 1.7 - (SKILLS[k].sect === this.sect ? 0.35 : SECTS[SKILLS[k].sect] && !this.skills[k] ? -0.9 : 0)]).sort((a, b) => a[1] - b[1]); const no = p.findIndex(([k]) => !this.skills[k]); if (no > 2) p.splice(2, 0, ...p.splice(no, 1)); /* 없는 무공이 남았으면 셋 가운데 하나는 꼭 없는 무공 */ return this.brim(p.slice(0, 3).map(([id]) => ({ kind, id })), r); } if (kind === 'pill') { const p = ELIXIRS.slice(); const o = []; while (o.length < 3) o.push({ kind, id: p.splice(Math.floor(r() * p.length), 1)[0].id }); return o; } return ['weapon', r() < 0.5 ? 'armor' : r() < 0.5 ? 'helm' : 'boots', r() < 0.5 ? 'neck' : 'ring'].map((slot) => ({ kind, item: makeItem(lv + 2, r, { slot, min: 2, luck: 0.12, like: SECTS[this.sect].w }) })); }
