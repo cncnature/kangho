@@ -132,7 +132,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .gr .lvb + .lvb { top: 30px; }
 @media (max-width: 640px) { .my { grid-template-columns: 1fr; max-height: 34vh; } #tt .my button { min-height: 60px; } }
 @media (max-height: 520px) { #tt h1 { font-size: 60px; } #tt h2 { margin: 6px 0; } .my { max-height: 42vh; margin-bottom: 8px; } }
-/* 무공 예순 칸. 컴퓨터는 열두 칸씩 두 줄이 한 쪽(아래 줄은 숫자, 위 줄은 Shift+숫자, Tab 으로 넘김), 손가락 화면은 여섯 칸이 한 쪽 */
+/* 무공 일흔두 칸. 컴퓨터는 열두 칸씩 두 줄이 한 쪽(아래 줄은 숫자, 위 줄은 Shift+숫자, Tab 으로 넘김), 손가락 화면은 여섯 칸이 한 쪽 */
 #bar { --s: 48px; display: grid; grid-template-columns: repeat(6, var(--s)) 104px repeat(6, var(--s)) 48px; gap: 4px; align-items: center; } #bar .sk { width: var(--s); height: var(--s); grid-row: var(--y); grid-column: var(--x); } #bar .sk .n { font-size: 10px; white-space: nowrap; overflow: hidden; } #bar #bowl { grid-area: 1 / 7 / 3 / 8; margin: 0; } #bar .rg { grid-area: 1 / 14 / 3 / 15; width: 48px; } #bar .sk[data-s]:not(.on) { display: none; } #flip { position: absolute; right: calc(100% + 8px); bottom: 0; width: 64px; height: 34px; padding: 0; background: rgba(30, 18, 14, .78); border: 2px solid var(--gold); font: 14px "Black Han Sans"; white-space: nowrap; } #flip i { font-style: normal; color: var(--gold); margin: 0 4px; }
 @media (max-width: 1400px) { #bar { --s: 42px; } } @media (max-width: 1240px) { #bar { --s: 34px; } #bar .sk .n { display: none; } }
 .touch #bar .sk { grid-row: var(--ty); grid-column: var(--tx); width: 54px; height: 54px; } .touch #bar .rg { grid-area: 2 / 1; }
