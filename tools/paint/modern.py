@@ -2,11 +2,15 @@
 import subprocess, os, sys, re
 from cast import C, prompt
 sys.stdout.reconfigure(line_buffering=True)
-ADORN = re.compile(r'(horn|crown|hairpin|ornament|topknot|bun|headband|pin)')
+# 게임 속 머리(src/gfx/hair.js)와 같은 두 가지: 가르마, 내린 앞머리
+SHORT = set(re.findall(r"'(\w+)'", re.search(r'const SHORT = new Set\(\[(.*?)\]', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/gfx/hair.js')).read()).group(1)))
+TONE = ['silver', 'white', 'grey', 'red', 'auburn', 'brown', 'blue', 'violet', 'green']
+WEAR = ['a black leather jacket over a plain white crew-neck T-shirt', 'a light grey hoodie under a denim jacket', 'an open navy casual shirt over a plain white crew-neck T-shirt']
+MEN = [k for k in C if C[k][0].endswith(' man')]
 def modern(k):
-    who, age, face, hair, wear, bg = C[k]; man = who.endswith(' man'); parts = [x for x in hair.split(',') if not ADORN.search(x)]; base = parts[0].strip() if parts else re.split(r' in | with ', hair)[0]
-    wear = 'a camel wool long coat over a black turtleneck knit' if man else 'a camel wool coat over a black fine-knit turtleneck'
-    p = prompt(k); return re.sub(r'Hair: .*?\. Wearing .*?, fully clothed\. Background: .*?, softly blurred\.', f'Hair: {base}, neat modern styling, no hair ornament. Wearing {wear}, fully clothed. Background: evening city street in modern Seoul with warm bokeh lights, softly blurred.', p).replace('wuxia fantasy game', 'modern urban fantasy game')
+    who, age, face, hair, wear, bg = C[k]; tone = next((t for t in TONE if t in hair), 'black'); tone = 'natural black' if tone == 'black' else 'dark ' + tone if tone in ('red', 'auburn', 'brown', 'blue', 'violet', 'green') else tone
+    cut = 'short modern Korean two-block haircut with a natural textured fringe above the eyebrows' if k in SHORT else 'short modern Korean two-block haircut, side parted with soft volume, forehead partly visible'
+    p = prompt(k); return re.sub(r'Hair: .*?\. Wearing .*?, fully clothed\. Background: .*?, softly blurred\.', f'Very handsome like a drama lead, clear skin, clean-shaven. Hair: {tone} {cut}, short at the sides and nape, no long hair, no hair ornament. Wearing {WEAR[MEN.index(k) % 3]}, casual, fully clothed. Background: evening city street in modern Seoul with warm bokeh lights, softly blurred.', p).replace('wuxia fantasy game', 'modern urban fantasy game')
 if __name__ == '__main__':
     os.makedirs('/tmp/zi/mod', exist_ok=True)
     for a in sys.argv[1:]:

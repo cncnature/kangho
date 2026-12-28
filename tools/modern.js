@@ -2,30 +2,23 @@
 // 헌터 몸(hx_*)은 머리 없이 굽는다: 화면에서 강호 주인공의 머리를 얹으므로(src/gfx/hunter.js) 얼굴이 바뀌면 저절로 따라간다.
 // AC 로 칠한 곳은 화면에서 문파의 빛깔로 물든다.
 const AC = 0xff00ff, skin = { Skin: 0xf2c9a8 }, mskin = { Skin: 0xe8b894 };
-const cuff = (K, J, B, c, trim) => { for (const s of [1, -1]) { const S = s > 0 ? 'L' : 'R', p = J('LowerArm' + S); K.tube({ pts: [[s * 0.42, p.y, p.z + 0.010], [s * 0.48, p.y, p.z + 0.016], [s * 0.545, p.y, p.z + 0.024]], r: (t) => 0.058 - 0.010 * t, c, c2: trim, w: () => [[B('LowerArm' + S), 1]], n: 4, sides: 10 }); } };
-/** 허벅지 띠와 주머니 */
-const strap = (K, J, side, c, y = 0.76) => { const S = side > 0 ? 'L' : 'R', x = side * 0.098; K.lathe({ at: [x, y, 0.052], prof: [[0.088, -0.020], [0.092, 0], [0.090, 0.020]], c, bone: 'UpperLeg' + S, n: 14 }); K.ball({ at: [x + side * 0.088, y - 0.03, 0.055], r: [0.026, 0.055, 0.042], c: 0x20242c, bone: 'UpperLeg' + S }); };
-/** 가슴의 등급 휘장과 등 뒤의 빛줄 */
-const badge = (K, y = 1.36) => { K.ball({ at: [0.062, y, K.hit(0.062, y) + 0.004], r: [0.020, 0.026, 0.006], c: AC, bone: 'Chest' }); };
-const spine = (K) => K.ribbon({ pts: [[0, 1.46, -0.088], [0, 1.30, -0.098], [0, 1.12, -0.074]], wide: 0.022, c: AC, f: () => 0, w: (t) => [[2, t], [3, 1 - t]], n: 6 });
-const coat = (K, { c, c2 = c, y0 = 1.10, y1 = 0.24, r0, r1 = [0.29, 0.27], slit = 0.5 }) => { K.skirt({ y0, y1, r0, r1, c, c2, trim: AC, slit, bulge: 0.3, m: 9 }); K.skirt({ y0: y0 + 0.004, y1: y1 + 0.02, r0: r0.map((v) => v * 0.985), r1: r1.map((v) => v * 0.965), c: 0x14161c, slit, bulge: 0.3, m: 9 }); };
-/** 곧게 떨어지는 외투 자락. 도포처럼 퍼지지 않고 앞만 조금 트인다 */
-const long = (K, { c, y0 = 1.08, y1, r0, r1, bulge = 0.5 }) => { K.skirt({ y0, y1, r0, r1, c, slit: 0.16, bulge, m: 9 }); K.skirt({ y0: y0 + 0.003, y1: y1 + 0.012, r0: r0.map((v) => v * 0.94), r1: r1.map((v) => v * 0.94), c: 0x0b0c10, slit: 0.16, bulge, m: 9 }); };
-/** 목을 덮는 얇은 니트 깃 */
-const neck = (K, c) => K.lathe({ at: [0, 1.497, 0.036], prof: [[0.074, -0.03], [0.069, 0.01], [0.064, 0.048], [0.060, 0.050]], c, bone: 'Neck', n: 18 });
+/** 후드티의 모자, 끈, 앞주머니 */
+const hood = (K, B, c) => { K.lathe({ at: [0, 1.490, 0.018], prof: [[0.112, -0.030], [0.128, 0.000], [0.118, 0.034], [0.088, 0.040], [0.076, 0.010]], c, bone: 'Chest', n: 22 }); K.ball({ at: [0, 1.445, -0.078], r: [0.112, 0.080, 0.030], c, bone: 'Chest' }); for (const s of [1, -1]) K.tube({ pts: [[s * 0.036, 1.462, K.hit(s * 0.036, 1.455) + 0.012], [s * 0.040, 1.41, K.hit(s * 0.040, 1.41) + 0.008], [s * 0.042, 1.345, K.hit(s * 0.042, 1.345) + 0.007]], r: 0.0042, c: AC, w: () => [[B('Chest'), 1]], n: 5, sides: 6 }); };
+/** 가죽 재킷의 세운 깃과 지퍼 줄 */
+const zip = (K, B) => { for (const s of [1, -1]) K.ribbon({ pts: [[s * 0.070, 1.490, K.hit(s * 0.070, 1.470) + 0.006], [s * 0.052, 1.40, K.hit(s * 0.052, 1.40) + 0.006], [s * 0.022, 1.27, K.hit(s * 0.022, 1.27) + 0.006]], wide: 0.010, c: AC, w: () => [[B('Chest'), 1]], f: () => 0, n: 8 }); };
 /** 깃에 꽂은 문파 빛깔의 작은 핀 */
 const pin = (K, y = 1.37) => K.ball({ at: [0.072, y, K.hit(0.072, y) + 0.004], r: [0.011, 0.011, 0.005], c: AC, bone: 'Chest' });
-const collarUp = (K, c) => K.lathe({ at: [0, 1.500, 0.040], prof: [[0.100, -0.03], [0.108, 0.01], [0.098, 0.060], [0.092, 0.062]], c, bone: 'Chest', n: 20 });
 export function hunters() {
   return {
+    // 주인공은 캐주얼: 후드티와 청바지, 셔츠를 걸친 흰 티, 가죽 재킷. 망토도 긴 자락도 없다
     // 여자: 견습, 정예, 정점
-    hx_w1: { fem: 1, parts: [['Body', 'Suit', { Black: 0xe9e4da, White: 0x20242c, ...skin }], ['Legs', 'Suit', { Black: 0x20242e }], ['Feet', 'Suit', { Black: 0x15181f, ...skin }]], dress: (K) => { pin(K); } },
-    hx_w2: { fem: 1, parts: [['Body', 'Suit', { Black: 0x4a5266, White: 0xf2f3f6, ...skin }], ['Legs', 'Suit', { Black: 0x4a5266 }], ['Feet', 'Suit', { Black: 0x101318, ...skin }]], dress: (K) => { K.band({ y: 1.085, h: 0.03, c: 0x15181f, trim: AC, r: [0.152, 0.124] }); pin(K); } },
-    hx_w3: { fem: 1, parts: [['Body', 'Suit', { Black: 0xb08e66, White: 0x17191f, ...skin }], ['Legs', 'Suit', { Black: 0x1b1d24 }], ['Feet', 'Suit', { Black: 0x0d0f13, ...skin }]], dress: (K) => { long(K, { c: 0xb08e66, y1: 0.44, r0: [0.166, 0.138], r1: [0.292, 0.272] }); K.band({ y: 1.085, h: 0.035, c: 0x0d0f13, trim: AC, r: [0.150, 0.122] }); neck(K, 0x17191f); pin(K); } },
+    hx_w1: { fem: 1, parts: [['Body', 'Casual', { White: 0xf3f1ec, ...skin }], ['Legs', 'Casual', { Orange: 0x3b5578 }], ['Feet', 'Casual', { Grey: 0xf0f1f4, ...skin }]], dress: (K) => { pin(K); } },
+    hx_w2: { fem: 1, parts: [['Body', 'Suit', { Black: 0x9fb4c8, White: 0xf6f6f4, ...skin }], ['Legs', 'Casual', { Orange: 0x2c3e5a }], ['Feet', 'Casual', { Grey: 0xf0f1f4, ...skin }]], dress: (K) => { pin(K); } },
+    hx_w3: { fem: 1, parts: [['Body', 'Suit', { Black: 0x1d1f26, White: 0xf3f3f1, ...skin }], ['Legs', 'Casual', { Orange: 0x2a3446 }], ['Feet', 'Casual', { Grey: 0xf0f1f4, ...skin }]], dress: (K, J, B) => { zip(K, B); } },
     // 남자
-    hx_m1: { men: 1, parts: [['Body', 'Suit', { Suit: 0x2b3a55, White: 0xf4f5f7, Tie: 0xf4f5f7, ...mskin }], ['Legs', 'Suit', { Suit: 0x2a2d35 }], ['Feet', 'Casual', { Purple: 0xf0f1f4, White: 0xd4d8de }]], dress: (K) => { pin(K); } },
-    hx_m2: { men: 1, parts: [['Body', 'Suit', { Suit: 0x434a5a, White: 0xf4f5f7, Tie: AC, ...mskin }], ['Legs', 'Suit', { Suit: 0x434a5a }], ['Feet', 'Suit', { Black: 0x0f1115 }]], dress: (K) => { pin(K); } },
-    hx_m3: { men: 1, parts: [['Body', 'Suit', { Suit: 0xb08e66, White: 0x17191f, Tie: 0x17191f, ...mskin }], ['Legs', 'Suit', { Suit: 0x1b1d24 }], ['Feet', 'Suit', { Black: 0x0c0e12 }]], dress: (K) => { long(K, { c: 0xb08e66, y1: 0.42, r0: [0.176, 0.146], r1: [0.272, 0.244] }); neck(K, 0x17191f); pin(K); } },
+    hx_m1: { men: 1, parts: [['Body', 'Casual', { Purple: 0x9aa1ab, ...mskin }], ['Legs', 'Casual2', { LightBlue: 0x34507a }], ['Feet', 'Casual', { Purple: 0xf0f1f4, White: 0xd4d8de }]], dress: (K, J, B) => { hood(K, B, 0x9aa1ab); } },
+    hx_m2: { men: 1, parts: [['Body', 'Adventurer', { Green: 0x2f4666, LightGreen: 0xf1f1ee, ...mskin }, (m, p) => m === 'Skin' && p.y > 1.42 && p.z < 0.02 && Math.abs(p.x) < 0.2], ['Legs', 'Casual2', { LightBlue: 0x23262e }], ['Feet', 'Casual', { Purple: 0xf0f1f4, White: 0xd4d8de }]], dress: (K) => { pin(K); } },
+    hx_m3: { men: 1, parts: [['Body', 'Suit', { Suit: 0x1b1d23, White: 0xf2f2f0, Tie: 0xf2f2f0, ...mskin }], ['Legs', 'Casual2', { LightBlue: 0x2f4a72 }], ['Feet', 'Casual', { Purple: 0xf0f1f4, White: 0xd4d8de }]], dress: (K, J, B) => { zip(K, B); } },
     // 서울 사람들의 몸: 조사관, 연구원, 공방 주인
     hx_suit: { fem: 1, parts: [['Body', 'Suit', { Black: 0x26304a, White: 0xf0f2f6, ...skin }], ['Legs', 'Suit', { Black: 0x222a40 }], ['Feet', 'Suit', { Black: 0x15181f, ...skin }]], dress: (K) => { K.ball({ at: [0.066, 1.33, K.hit(0.066, 1.33) + 0.005], r: [0.022, 0.030, 0.006], c: 0x58c8ff, bone: 'Chest' }); } },
     hx_lab: { fem: 1, parts: [['Body', 'Suit', { Black: 0xf4f6f8, White: 0x7fd0d8, ...skin }], ['Legs', 'Suit', { Black: 0x39424f }], ['Feet', 'Suit', { Black: 0x2a303c, ...skin }]], dress: (K) => { K.skirt({ y0: 1.10, y1: 0.58, r0: [0.158, 0.128], r1: [0.24, 0.22], c: 0xf4f6f8, c2: 0xdfe5ea, slit: 0.34, m: 7 }); } },
