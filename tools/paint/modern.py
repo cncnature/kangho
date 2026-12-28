@@ -2,15 +2,16 @@
 import subprocess, os, sys, re
 from cast import C, prompt
 sys.stdout.reconfigure(line_buffering=True)
-# 게임 속 머리(src/gfx/hair.js)와 같은 두 가지: 가르마, 내린 앞머리
-SHORT = set(re.findall(r"'(\w+)'", re.search(r'const SHORT = new Set\(\[(.*?)\]', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/gfx/hair.js')).read()).group(1)))
-TONE = ['silver', 'white', 'grey', 'red', 'auburn', 'brown', 'blue', 'violet', 'green']
+# 정면 사진 같은 그림 한 장을 초상으로도 쓰고 3D 얼굴(head.py)에도 입힌다. 머리는 게임 속 머리(src/gfx/hair.js)와 같은 스포츠 머리. 모두 실제로 없는 어른이다
 WEAR = ['a black leather jacket over a plain white crew-neck T-shirt', 'a light grey hoodie under a denim jacket', 'an open navy casual shirt over a plain white crew-neck T-shirt']
 MEN = [k for k in C if C[k][0].endswith(' man')]
+DROP = re.compile(r'(mark|smudge|scar|eyes|smile|grin|laugh|veil|mask|beard|stubble|tattoo|paint|pale|fang|makeup)')
 def modern(k):
-    who, age, face, hair, wear, bg = C[k]; tone = next((t for t in TONE if t in hair), 'black'); tone = 'natural black' if tone == 'black' else 'dark ' + tone if tone in ('red', 'auburn', 'brown', 'blue', 'violet', 'green') else tone
-    cut = 'short modern Korean two-block haircut with a natural textured fringe above the eyebrows' if k in SHORT else 'short modern Korean two-block haircut, side parted with soft volume, forehead partly visible'
-    p = prompt(k); return re.sub(r'Hair: .*?\. Wearing .*?, fully clothed\. Background: .*?, softly blurred\.', f'Very handsome like a drama lead, clear skin, clean-shaven. Hair: {tone} {cut}, short at the sides and nape, no long hair, no hair ornament. Wearing {WEAR[MEN.index(k) % 3]}, casual, fully clothed. Background: evening city street in modern Seoul with warm bokeh lights, softly blurred.', p).replace('wuxia fantasy game', 'modern urban fantasy game')
+    who, age, face, hair, wear, bg = C[k]; face = ', '.join(x.strip() for x in face.split(',') if not DROP.search(x)) or 'balanced refined face'
+    tone = 'ash grey' if re.search('silver|white|grey', hair) else 'dark brown' if re.search('brown|auburn|red', hair) else 'natural black'
+    return (f"Photorealistic frontal portrait photograph of a fictional, exceptionally handsome Korean man, {max(27, age)} years old, {face}, sculpted jawline, straight nose, clear dark brown eyes with natural double eyelids, well-groomed straight eyebrows, natural healthy skin with visible fine pores, clean-shaven, calm confident expression, lips together. "
+        f"Face looking straight into the camera, perfectly frontal symmetrical view, head upright, level gaze. Hair: {tone} short sporty haircut, sides and back closely faded, short textured top styled upward, forehead and eyebrows fully visible, ears visible. "
+        f"Wearing {WEAR[MEN.index(k) % 3]}. Large head filling the upper frame, top of the hair fully visible. Soft even frontal daylight without hard shadows, blurred city street in Seoul behind. Sharp eyes, 85mm lens.")
 if __name__ == '__main__':
     os.makedirs('/tmp/zi/mod', exist_ok=True)
     for a in sys.argv[1:]:

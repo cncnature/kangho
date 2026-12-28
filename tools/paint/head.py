@@ -11,7 +11,8 @@ EYEL=[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246]; EYER=[362,3
 LIP=[61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185]; INL=[78,95,88,178,87,14,317,402,318,324,308,415,310,311,312,13,82,81,80,191]
 BRL=[70,63,105,66,107,55,65,52,53,46]; BRR=[300,293,334,296,336,285,295,282,283,276]
 male=lambda k:k.startswith('m_') or k.startswith('mhero') or k in('master','warlord','guard')
-OUT='/home/user/dongnyang/tools/paint/head/'; os.makedirs(OUT,exist_ok=True); os.makedirs('/tmp/zi/hv',exist_ok=True)
+FINE=float(os.environ.get('FINE','1')); OWN=float(os.environ.get('OWN','.30')); AGE=float(os.environ.get('SHADE','.9'))   # 현세 얼굴(modernhead.py)은 더 촘촘하고 제 생김새와 음영을 더 남긴다
+OUT=os.environ.get('OUT',os.path.join(os.path.dirname(os.path.abspath(__file__)),'head/')); os.makedirs(OUT,exist_ok=True); os.makedirs('/tmp/zi/hv',exist_ok=True)
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 ZC=0.045
 def basegeo(g):
@@ -66,7 +67,7 @@ def smoothn(A,X,n,it):
     for _ in range(it): S=np.zeros_like(X); np.add.at(S,E[:,0],X[E[:,1]]); X=(X+S/np.maximum(1,d))/2
     return X
 def make(k,skin,show=False):
-    g='m' if male(k) else 'f'; V,A,kind,XY,K,M=geo(g); T,L=imglm(k,XY); own=.30
+    g='m' if male(k) else 'f'; V,A,kind,XY,K,M=geo(g); T,L=imglm(k,XY); own=OWN
     if k in('granny','master'): own=.6
     T=M+own*(T-M)
     # 1) 모형의 눈코입 자리를 목표 자리로 옮긴다. 옆과 뒤는 차츰 그대로
@@ -81,7 +82,7 @@ def make(k,skin,show=False):
     # 귀를 조금 작게 붙인다
     cen=lambda ids:T[ids].mean(0)
     def want(p):
-        x,y,z=p.T; w=np.full(len(p),.013); fr=(z>ZC+.02)&(y>T[152,1]-.012)&(y<1.815); w[fr]=.0050
+        x,y,z=p.T; w=np.full(len(p),.013); fr=(z>ZC+.02)&(y>T[152,1]-.012)&(y<1.815); w[fr]=.0050*FINE
         w[fr&(np.abs(x)>.035)&(y>1.728)&(y<1.79)]=.0036; w[fr&(np.abs(x)<.008)&(y>1.732)&(y<1.768)]=.0015
         for ids,rx,ry,s in ((EYEL,.020,.0120,.00125),(EYER,.020,.0120,.00125),(LIP,.028,.014,.0018),(BRL,.027,.009,.0020),(BRR,.027,.009,.0020),([98,327,1],.019,.011,.0025)):
             c=cen(ids); w[(np.abs(x-c[0])<rx)&(np.abs(y-c[1])<ry)&(z>ZC+.03)]=np.minimum(w[(np.abs(x-c[0])<rx)&(np.abs(y-c[1])<ry)&(z>ZC+.03)],s)
@@ -99,7 +100,7 @@ def make(k,skin,show=False):
         pp=L[ids]; ce=pp.mean(0); hu=pp[np.argsort(np.arctan2(*(pp-ce).T[::-1]))]; feat|=distance_transform_edt(~Path(hu).contains_points(pts).reshape(H,Wd))<(7 if ids is not LIP else 4)
     lum=I@[.3,.59,.11]; ck=np.median(np.array([I[int(L[i,1])-3:int(L[i,1])+4,int(L[i,0])-3:int(L[i,0])+4].reshape(-1,3).mean(0) for i in (50,280,101,330,205,425)]),0); ok=face&~feat&(lum>ck@[.3,.59,.11]*.5)
     fl=lambda s:np.stack([gaussian_filter(np.where(ok,I[...,c],0),s) for c in range(3)],-1)/np.maximum(1e-4,gaussian_filter(ok.astype(float),s))[...,None]
-    lo=fl(13); inw=ss(.0,.5,gaussian_filter(ok.astype(float),13)); rat=np.clip(ck/np.maximum(.05,lo),.8,1.55); age=.45 if k in('granny','master') else .9
+    lo=fl(13); inw=ss(.0,.5,gaussian_filter(ok.astype(float),13)); rat=np.clip(ck/np.maximum(.05,lo),.8,1.55); age=.45 if k in('granny','master') else AGE
     J=I*(1+(rat-1)*(age*inw*gaussian_filter((face).astype(float),4))[...,None])
     skin=np.array(skin); gain=skin/ck; J=np.clip(J*gain,0,1)
     def pick(xy,im):

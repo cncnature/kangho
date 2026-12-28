@@ -3,7 +3,7 @@ import { SECRET } from './more/secret.js';
 export { SECRET };
 export const FACES = ['쉬는 날', '숨긴 이야기', '부치지 못한 편지'], FULL = 3, SEALED = 5000; // 카드 한 장의 세 면, 봉투 값(만 원)
 /** 카드 그림이 있는 사람. 없으면 초상을 쓴다 */
-export const DRAWN = new Set(['baekgol', 'captain', 'elodie', 'guide', 'gumiho', 'healer', 'heukgyo', 'inn', 'jeokryeon', 'jeokwol', 'jinryeong', 'lab', 'luiza', 'maddie', 'maker', 'merchant', 'mukryeon', 'naila', 'rin', 's_ami', 's_cheongseong', 's_dangga', 's_gaebang', 's_gollyun', 's_gongdong', 's_haenam', 's_hwasan', 's_hyeolgyo', 's_hyeongsan', 's_jeomchang', 's_jeonjin', 's_jongnam', 's_mudang', 's_nokrim', 's_sorim', 'saran', 'seolha', 'sigrun', 'smith', 'yahui', 'yeonhwa']);
+export const DRAWN = new Set(['baekgol', 'captain', 'elodie', 'guide', 'gumiho', 'healer', 'heukgyo', 'inn', 'jeokryeon', 'jeokwol', 'jinryeong', 'lab', 'luiza', 'maddie', 'maker', 'merchant', 'mukryeon', 'naila', 'rin', 's_ami', 's_cheongseong', 's_dangga', 's_gaebang', 's_gollyun', 's_gongdong', 's_haenam', 's_hwasan', 's_hyeolgyo', 's_hyeongsan', 's_jeomchang', 's_jeonjin', 's_jongnam', 's_magyo', 's_mudang', 's_nokrim', 's_sorim', 'saran', 'seolha', 'sigrun', 'smith', 'yahui', 'yeonhwa']);
 export const cardIds = Object.keys(SECRET);
 export const faceOf = (g, id) => g.tower.cards?.[id] || 0;
 export const facesOf = (g) => cardIds.reduce((s, id) => s + faceOf(g, id), 0), doneOf = (g) => cardIds.filter((id) => faceOf(g, id) >= FULL).length;
