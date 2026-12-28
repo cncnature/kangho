@@ -1,5 +1,5 @@
 // 신급: 99단은 사람의 끝이다. 탑 100층에서 베낀 나를 꺾으면 승천해 100단이 되고, 그 뒤로는 오른 층만큼 단이 열린다. 500단 전신부터 신들과 같은 자리에서 싸운다.
-import { SKILLS, REALMS, MAXLV } from './data.js'; import { PEAK, peak, floorLv } from './heaven.js';
+import { SKILLS, REALMS, MAXLV } from './data.js'; import { SECTS } from './sects.js'; import { PEAK, peak, floorLv } from './heaven.js';
 export const GODLV = 100, WAR = 501, HUMAN = REALMS.findIndex(([l]) => l >= GODLV) - 1; // 승천하는 단, 신과의 전쟁이 시작되는 층, 사람의 마지막 경지
 /** 지금 오를 수 있는 가장 높은 단 */
 export const capOf = (T) => (peak(T) >= GODLV ? Math.min(MAXLV, peak(T)) : GODLV - 1);
@@ -16,6 +16,8 @@ const ART = {
   gd_sword: [900, { n: '이름 없는 신검', e: 'blade', c: 0xe8f4ff, mp: 54, cd: 24, mul: 20, clip: 'slam', d: '산보다 큰 칼을 내리꽂고 열두 그림자가 뒤따라 벤다.', acts: [{ a: 'bigsword', r: 10, k: 0.75, d: 0.6 }, { a: 'shades', n: 12, r: 3, k: 0.12, d: 1.1 }] }],
   gd_first: [999, { n: '맨 처음의 밥그릇', e: 'fist', c: 0xfff0b8, mp: 60, cd: 30, mul: 30, clip: 'raise', d: '세상이 담겨 있던 그릇을 엎는다. 용 다섯과 온 하늘이 쏟아진다.', acts: [{ a: 'dragons', n: 5, r: 5, k: 0.2, gap: 0.16 }, { a: 'nova', r: 14, k: 0.6, kb: 14, up: 9, d: 1.6 }, { a: 'heal', k: 0.2 }] }] };
 export const GODARTS = Object.entries(ART).map(([id, [lv]]) => [lv, id]); for (const k in ART) SKILLS[k] = { ...ART[k][1], sect: 'god' };
+/** 무공이 나온 곳. 문파가 아닌 탑과 신급의 무공도 있다 */
+export const schoolOf = (s) => SECTS[s.sect]?.n ?? (s.sect === 'god' ? '신급' : s.sect ? '탑' : '강호');
 export const artLv = (id) => ART[id]?.[0];
 /** 단에 맞는 신급 무공을 깨친다. 새로 깨친 것의 목록 */
 export function awaken(h) { const o = []; for (const [lv, id] of GODARTS) if (h.lv >= lv && !h.skills[id]) { h.learn(id); h.skills[id] = 3; o.push(id); } return o; }
