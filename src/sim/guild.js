@@ -42,7 +42,7 @@ export function quote(g, id, n, now) { const from = book(g, now).n[id] || 0, p =
 export function buyTrade(g, id, n) { const [, cost, , , need] = TRADE[id], room = hold(g) - loadOf(g), k = Math.min(n, room, Math.floor(g.hero.gold / cost)); if (g.hero.realm < need || k <= 0) return 0; g.hero.gold -= k * cost; g.tower.cargo[id] = (g.tower.cargo[id] || 0) + k; return k; }
 export function sellTrade(g, id, n, now) { const T = g.tower, k = Math.min(n, T.cargo[id] || 0); if (k <= 0) return 0; const p = quote(g, id, k, now); book(g, now).n[id] = (T.sold.n[id] || 0) + k; if (!(T.cargo[id] -= k)) delete T.cargo[id]; T.won += p; return p; }
 /** 강호의 장비는 서울에서 골동품이다 */
-export const relicPrice = (i) => Math.round((40 + i.lv * 18) * [1, 2, 5, 14, 40][i.q] * (1 + (i.up || 0) * 0.12));
+export const relicPrice = (i) => (i.god ? Math.round((i.paid || 0) * 0.3) : Math.round((40 + i.lv * 18) * [1, 2, 5, 14, 40][i.q] * (1 + (i.up || 0) * 0.12)));
 export const junk = (g) => g.hero.bag.filter((i) => !i.lock);
 export function sellGear(g, id) { const h = g.hero, i = h.bag.findIndex((b) => b.id === id); if (i < 0 || h.bag[i].lock) return 0; const [it] = h.bag.splice(i, 1), p = relicPrice(it); for (const x of it.gems || []) addGem(h, x); g.tower.won += p; return p; }
 /** 강호에서 벤 적이 가끔 떨어뜨린다 */
