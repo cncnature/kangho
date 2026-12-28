@@ -1,5 +1,5 @@
 // 신급: 99단은 사람의 끝이다. 탑 100층에서 베낀 나를 꺾으면 승천해 100단이 되고, 그 뒤로는 오른 층만큼 단이 열린다. 500단 전신부터 신들과 같은 자리에서 싸운다.
-import { SKILLS, REALMS, MAXLV } from './data.js'; import { SECTS } from './sects.js'; import { PEAK, peak, floorLv } from './heaven.js';
+import { SKILLS, REALMS, MAXLV } from './data.js'; import { SECTS } from './sects.js'; import { PEAK, peak, floorLv } from './heaven.js'; import { TIERS } from './other.js';
 export const GODLV = 100, WAR = 501, HUMAN = REALMS.findIndex(([l]) => l >= GODLV) - 1; // 승천하는 단, 신과의 전쟁이 시작되는 층, 사람의 마지막 경지
 /** 지금 오를 수 있는 가장 높은 단 */
 export const capOf = (T) => (peak(T) >= GODLV ? Math.min(MAXLV, peak(T)) : GODLV - 1);
@@ -28,7 +28,9 @@ export function repay(g) { const h = g.hero, T = g.tower; h.cap = capOf(T); if (
 // ── 신위: 신들의 층에서는 경지가 모자란 만큼 눌린다
 export const needLv = (n) => (n < WAR ? 0 : REALMS.findLast(([l]) => l < n)[0]);
 /** 모자란 경지의 수 */
-export function short(h, n) { if (n < WAR) return 0; const need = needLv(n); return REALMS.filter(([l]) => l > h.lv && l <= need).length; }
+/** 신살 무기는 모자란 신위를 꿰뚫는다 */
+const cutOf = (h) => { const t = h.gear?.weapon?.god?.[1]; return t === undefined ? 0 : TIERS[t].cut; };
+export function short(h, n) { if (n < WAR) return 0; const need = needLv(n); return Math.max(0, REALMS.filter(([l]) => l > h.lv && l <= need).length - cutOf(h)); }
 export const press = (s) => [1 - 0.15 * Math.min(4, s), 1 + 0.15 * Math.min(4, s)];
 /** 꺾은 신의 수와 모든 신의 수 */
 export const godsDown = (n) => { let c = 0; for (let i = WAR; i <= Math.min(n, PEAK); i++) if (i > 990 || i % 5 === 0) c++; return c; };
