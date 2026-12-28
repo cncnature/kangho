@@ -7,7 +7,7 @@ export const xpFor = (lv) => Math.round(lv < GODLV ? 22 * Math.pow(lv, 1.62) + 1
 export const realmOf = (lv) => { let r = 0; REALMS.forEach(([l], i) => { if (lv >= l) r = i; }); return r; };
 const pick = (a, r) => a[Math.min(a.length - 1, Math.floor(r() * a.length))];
 const BASE = { atk: 1, hp: 1, mp: 1, haste: 1, move: 1 }; // calc 가 따로 더하는 것
-let uid = 1; export const BAG = 60, BAR = 60; // 가방 칸, 무공 단축 칸
+let uid = 1; export const BAG = 60, BAR = 72; // 가방 칸, 무공 단축 칸
 export function makeItem(lv, r, { slot, min = 0, luck = 0, type, like } = {}) {
   slot ??= pick(['weapon', 'weapon', 'armor', 'armor', 'helm', 'boots', 'neck', 'ring'], r); const x = r() + luck; const q = Math.max(min, x > 1.18 ? 4 : x > 0.965 ? 3 : x > 0.83 ? 2 : x > 0.5 ? 1 : 0); const pw = (1 + lv * 0.42) * (1 + q * 0.17), nm = Math.min(5, q + (lv > 14 ? 1 : 0));
   const it = { id: uid++, slot, q, lv, up: 0, aff: {}, sock: Math.min(slot === 'weapon' || slot === 'armor' ? 3 : slot === 'helm' || slot === 'boots' ? 2 : 1, Math.max(0, q - 1) + (r() < 0.4 ? 1 : 0)), gems: [] };
