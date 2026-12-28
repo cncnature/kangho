@@ -3,7 +3,7 @@ import { SECRET } from './more/secret.js';
 export { SECRET };
 export const FACES = ['쉬는 날', '숨긴 이야기', '부치지 못한 편지'], FULL = 3, SEALED = 5000; // 카드 한 장의 세 면, 봉투 값(만 원)
 /** 카드 그림이 있는 사람. 없으면 초상을 쓴다 */
-export const DRAWN = new Set([]);
+export const DRAWN = new Set(['guide', 'inn', 'lab', 'maker', 'merchant', 's_jeomchang']);
 export const cardIds = Object.keys(SECRET);
 export const faceOf = (g, id) => g.tower.cards?.[id] || 0;
 export const facesOf = (g) => cardIds.reduce((s, id) => s + faceOf(g, id), 0), doneOf = (g) => cardIds.filter((id) => faceOf(g, id) >= FULL).length;
