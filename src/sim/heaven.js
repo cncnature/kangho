@@ -89,6 +89,8 @@ export const GODS = [...LOW, ...MID, ...HIGH].map((x) => x[1]), KINGS = DEVIL.ma
 export function josa(w, a, b) { const c = w.charCodeAt(w.length - 1); return c >= 0xac00 && c <= 0xd7a3 ? ((c - 0xac00) % 28 ? a : b) : b; }
 /** 층의 큰 마디 */
 export const REALM = [[1, '심연의 탑'], [101, '별들의 층계'], [201, '서른 마왕'], [501, '작은 신들'], [901, '이름난 신들'], [991, '하늘의 끝']];
+/** 층의 세기. 100층까지는 사람의 단, 그 위로는 신급의 단과 나란히 간다 */
+export const floorLv = (n) => Math.round(n <= 100 ? 3 + n * 0.9 : Math.min(n, 93 + (n - 100) * 1.05));
 export const partOf = (n) => REALM.findLastIndex(([f]) => n >= f);
 
 // ── 회귀
@@ -97,7 +99,7 @@ export const peak = (T) => Math.max(T.top, T.best || 0);
 /** 적의 힘: 회귀할 때마다 체력 15%와 조금 더, 공격 12%씩 */
 export const foeLoop = (r) => [1 + 0.15 * r + 0.004 * r * r, 1 + 0.12 * r];
 /** 나의 신격: 백 층 너머에서 층계를 하나 깰 때마다, 그리고 회귀할 때마다 몸과 칼에 함께 곱해진다 */
-export const soul = (T) => (1 + 0.022 * Math.max(0, Math.floor(Math.min(PEAK + 1, peak(T) + (peak(T) >= PEAK ? 1 : 0)) / 10) - 10)) * (1 + 0.08 * (T.loop || 0));
+export const soul = (T) => (1 + 0.006 * Math.max(0, Math.floor(Math.min(PEAK + 1, peak(T) + (peak(T) >= PEAK ? 1 : 0)) / 10) - 10)) * (1 + 0.08 * (T.loop || 0));
 const EDGE = [100, 200, 500, 900, 990, PEAK];
 /** 기억 걷기: 지난 생에 오른 층은 회귀한 수만큼 건너뛴다. 마디마다 한 번은 서서 싸운다 */
 export function nextFloor(T, n) { const r = T.loop || 0; if (n >= PEAK) return PEAK; if (!r || n + 1 > (T.best || 0)) return n + 1; const s = Math.min(50, 1 + r); return Math.min(n + s, EDGE.find((e) => e > n), Math.max(n + 1, T.best)); }

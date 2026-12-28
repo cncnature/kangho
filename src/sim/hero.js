@@ -1,12 +1,13 @@
 // 주인공의 성장: 경지, 능력치, 장비, 가방, 기연
 import { REALMS, MAXLV, MAXSK, RARITY, WEAPONS, ARMORS, NECKS, RINGS, HELMS, BOOTS, AFFIX, ELIXIRS, SKILLS } from './data.js';
-import { SECTS } from './sects.js'; import { upMul, upCost, forge, gemVal, GEMS, addGem } from './forge.js';
+import { GODLV, HUMAN, awaken } from './god.js'; import { SECTS } from './sects.js'; import { upMul, upCost, forge, gemVal, GEMS, addGem } from './forge.js';
 export { upCost };
-export const xpFor = (lv) => Math.round(22 * Math.pow(lv, 1.62) + 18 * lv);
+/** 승천한 뒤에는 한 층을 오르면 한 단이 오를 만큼 든다 */
+export const xpFor = (lv) => Math.round(lv < GODLV ? 22 * Math.pow(lv, 1.62) + 18 * lv : 60 * lv);
 export const realmOf = (lv) => { let r = 0; REALMS.forEach(([l], i) => { if (lv >= l) r = i; }); return r; };
 const pick = (a, r) => a[Math.min(a.length - 1, Math.floor(r() * a.length))];
 const BASE = { atk: 1, hp: 1, mp: 1, haste: 1, move: 1 }; // calc 가 따로 더하는 것
-let uid = 1; export const BAG = 60, BAR = 12; // 가방 칸, 무공 단축 칸
+let uid = 1; export const BAG = 60, BAR = 24; // 가방 칸, 무공 단축 칸
 export function makeItem(lv, r, { slot, min = 0, luck = 0, type, like } = {}) {
   slot ??= pick(['weapon', 'weapon', 'armor', 'armor', 'helm', 'boots', 'neck', 'ring'], r); const x = r() + luck; const q = Math.max(min, x > 1.18 ? 4 : x > 0.965 ? 3 : x > 0.83 ? 2 : x > 0.5 ? 1 : 0); const pw = (1 + lv * 0.42) * (1 + q * 0.17), nm = Math.min(5, q + (lv > 14 ? 1 : 0));
   const it = { id: uid++, slot, q, lv, up: 0, aff: {}, sock: Math.min(slot === 'weapon' || slot === 'armor' ? 3 : slot === 'helm' || slot === 'boots' ? 2 : 1, Math.max(0, q - 1) + (r() < 0.4 ? 1 : 0)), gems: [] };
@@ -27,9 +28,11 @@ export class Hero {
   aff(k) { return this.B[k] || 0; }
   calc() { const B = this.B = this.bonus(), b = (k) => B[k] || 0, realm = realmOf(this.lv), w = WEAPONS[this.gear.weapon?.type] ?? { spd: 1.05, reach: 2.6, e: 'fist' }, S = SECTS[this.sect]; this.realm = realm; this.own = this.gear.weapon?.type === S.w;
     const Z = this.soul || 1; this.atk = Z * (7 + this.lv * 2.3 + this.sum('atk')) * (1 + this.perm.atk + this.recipes * 0.006 + b('atk')) * (1 + realm * 0.05) * (this.own ? 1.1 : 1); this.maxHp = Math.round(Z * (95 + this.lv * 16 + this.sum('hp')) * (1 + this.perm.hp + b('hp'))); this.maxMp = Math.round((60 + this.lv * 3 + this.sum('mp')) * (1 + this.perm.mp + b('mp'))); this.def = (this.sum('def') + this.lv * 0.6) * (1 + b('def'));
-    this.reach = w.reach * (1 + b('area')) * (1 + realm * 0.03); this.area = 1 + b('area') + realm * 0.04; this.haste = w.spd * (1 + b('haste') + this.perm.haste); this.move = 6.6 * Math.min(1.7, 1 + b('move') + this.perm.move); this.crit = 0.08 + b('crit'); this.critd = 2 + b('critd'); this.leech = Math.min(0.12, b('leech')); this.mpr = (4.5 + this.lv * 0.22) * (1 + b('mpr') + this.perm.mp); this.elem = this.own ? S.e : w.e; this.col = this.own ? S.col : null;
+    const wide = Math.min(realm, HUMAN) + Math.max(0, realm - HUMAN) * 0.3; /* 신급의 범위는 천천히 넓어진다 */ this.reach = w.reach * (1 + b('area')) * (1 + wide * 0.03); this.area = 1 + b('area') + wide * 0.04; this.haste = w.spd * (1 + b('haste') + this.perm.haste); this.move = 6.6 * Math.min(1.7, 1 + b('move') + this.perm.move); this.crit = 0.08 + b('crit'); this.critd = 2 + b('critd'); this.leech = Math.min(0.12, b('leech')); this.mpr = (4.5 + this.lv * 0.22) * (1 + b('mpr') + this.perm.mp); this.elem = this.own ? S.e : w.e; this.col = this.own ? S.col : null;
     this.hp = Math.min(this.hp ?? 1e9, this.maxHp); this.mp = Math.min(this.mp ?? 1e9, this.maxMp); this.power = Math.round(this.atk * 6 * (1 + this.crit * (this.critd - 1)) * this.haste + this.maxHp * 0.6 + this.def * 5 + Object.values(this.skills).reduce((a, x) => a + x * 12, 0)); return this; }
-  gain(xp) { if (this.lv >= MAXLV) return 0; this.xp += xp; let up = 0; while (this.lv < MAXLV && this.xp >= xpFor(this.lv)) { this.xp -= xpFor(this.lv); this.lv++; up++; } if (up) { this.calc(); this.hp = this.maxHp; this.mp = this.maxMp; } return up; }
+  /** 더 오를 수 없는 단. 99단 위는 탑에서 오른 층이 연다 */
+  get top() { return Math.min(MAXLV, this.cap ?? GODLV - 1); }
+  gain(xp) { const top = this.top; if (this.lv >= MAXLV) return 0; this.xp += xp; let up = 0; while (this.lv < top && this.xp >= xpFor(this.lv)) { this.xp -= xpFor(this.lv); this.lv++; up++; } if (this.lv >= top) this.xp = Math.min(this.xp, 3 * xpFor(this.lv)); /* 문턱에서도 세 단어치는 쌓아 둔다 */ if (up) { awaken(this); this.calc(); this.hp = this.maxHp; this.mp = this.maxMp; } return up; }
   /** 갈아입기. 박아 둔 보석은 새 장비로 따라가고, 자리가 모자라면 주머니로 돌아온다 */
   wear(it) { const cur = this.gear[it.slot]; if (cur?.gems?.length) { for (const g of cur.gems.splice(0)) if (it.gems.length < it.sock) it.gems.push(g); else addGem(this, g); } this.gear[it.slot] = it; this.calc(); return cur; }
   loot(it, safe = false) { const cur = this.gear[it.slot]; if (!cur || itemScore(it) > itemScore(cur)) { const o = this.wear(it); if (o) this.stash(o, safe); return 'equip'; } return this.stash(it, safe); }
@@ -37,11 +40,15 @@ export class Hero {
   equip(id) { const i = this.bag.findIndex((b) => b.id === id); if (i < 0) return; const [it] = this.bag.splice(i, 1), cur = this.wear(it); if (cur) this.bag.push(cur); }
   sell(id) { const i = this.bag.findIndex((b) => b.id === id); if (i < 0 || this.bag[i].lock) return 0; const [it] = this.bag.splice(i, 1); const p = price(it); for (const g of it.gems || []) addGem(this, g); this.gold += p; return p; }
   upgrade(slot, r = Math.random) { return forge(this, this.gear[slot], r) === 'ok'; }
-  learn(id) { if (this.skills[id]) this.skills[id] = Math.min(MAXSK, this.skills[id] + 1); else { this.skills[id] = 1; if (this.slots.length < BAR) this.slots.push(id); } this.calc(); }
+  learn(id) { if (this.skills[id]) this.skills[id] = Math.min(MAXSK, this.skills[id] + 1); else { this.skills[id] = 1; this.seat(id); } this.calc(); }
   drink(e, r) { let f = e.f; if (!f) { const x = r(); f = x < 0.12 ? { hp: -0.05 } : x < 0.4 ? { hp: 0.2 } : x < 0.7 ? { atk: 0.13 } : { atk: 0.08, hp: 0.08, mp: 0.08 }; } for (const k in f) this.perm[k] = (this.perm[k] || 0) + f[k]; this.calc(); this.hp = this.maxHp; this.mp = this.maxMp; return f; }
+  /** 아직 못 배운 제 문파와 강호 무공의 수. 그만큼은 칸을 남겨 둔다 */
+  mine() { return Object.keys(SKILLS).filter((k) => !this.skills[k] && (!SKILLS[k].sect || SKILLS[k].sect === this.sect)).length; }
+  /** 탑과 신급의 무공은 칸이 차 있으면 다른 문파의 가장 약한 무공과 자리를 바꾼다 */
+  seat(id) { if (this.slots.length < BAR) return this.slots.push(id); if (!['tower', 'god'].includes(SKILLS[id].sect)) return 0; const l = this.slots.filter((k) => SECTS[SKILLS[k].sect] && SKILLS[k].sect !== this.sect).sort((a, b) => SKILLS[a].mul - SKILLS[b].mul); if (l.length) this.slots[this.slots.indexOf(l[0])] = id; return l.length; }
   /** 아직 못 배운 제 문파 무공은 경지에 맞춰 차례로 나온다 */
-  canArt(k) { const s = SKILLS[k], a = SECTS[this.sect].sk; return s.sect === this.sect && this.lv >= [0, 1, 12, 28][s.tier] && a.every((x) => !(SKILLS[x].tier < s.tier) || this.skills[x]); }
-  offer(kind, r, lv) { if (kind === 'book') { const p = Object.keys(SKILLS).filter((k) => (this.skills[k] || 0) < MAXSK && (this.skills[k] || !SKILLS[k].sect || this.canArt(k))).map((k) => [k, (this.skills[k] ? 1 : 0) + (r() - 0.5) * 1.7 - (SKILLS[k].sect ? 0.35 : 0)]).sort((a, b) => a[1] - b[1]); const no = p.findIndex(([k]) => !this.skills[k]); if (no > 2) p.splice(2, 0, ...p.splice(no, 1)); /* 없는 무공이 남았으면 셋 가운데 하나는 꼭 없는 무공 */ return p.slice(0, 3).map(([id]) => ({ kind, id })); } if (kind === 'pill') { const p = ELIXIRS.slice(); const o = []; while (o.length < 3) o.push({ kind, id: p.splice(Math.floor(r() * p.length), 1)[0].id }); return o; } return ['weapon', r() < 0.5 ? 'armor' : r() < 0.5 ? 'helm' : 'boots', r() < 0.5 ? 'neck' : 'ring'].map((slot) => ({ kind, item: makeItem(lv + 2, r, { slot, min: 2, luck: 0.12, like: SECTS[this.sect].w }) })); }
+  canArt(k) { const s = SKILLS[k], a = SECTS[this.sect].sk; if (SECTS[s.sect] && s.sect !== this.sect) return this.lv >= [0, 18, 26, 40][s.tier] && Object.keys(this.skills).length + this.mine() < BAR; /* 만류귀종: 초절정부터 다른 문파의 무공으로 빈칸을 채운다 */ return s.sect === this.sect && this.lv >= [0, 1, 12, 28][s.tier] && a.every((x) => !(SKILLS[x].tier < s.tier) || this.skills[x]); }
+  offer(kind, r, lv) { if (kind === 'book') { const p = Object.keys(SKILLS).filter((k) => (this.skills[k] || 0) < MAXSK && (this.skills[k] || !SKILLS[k].sect || this.canArt(k))).map((k) => [k, (this.skills[k] ? 1 : 0) + (r() - 0.5) * 1.7 - (SKILLS[k].sect === this.sect ? 0.35 : SECTS[SKILLS[k].sect] && !this.skills[k] ? -0.9 : 0)]).sort((a, b) => a[1] - b[1]); const no = p.findIndex(([k]) => !this.skills[k]); if (no > 2) p.splice(2, 0, ...p.splice(no, 1)); /* 없는 무공이 남았으면 셋 가운데 하나는 꼭 없는 무공 */ return p.slice(0, 3).map(([id]) => ({ kind, id })); } if (kind === 'pill') { const p = ELIXIRS.slice(); const o = []; while (o.length < 3) o.push({ kind, id: p.splice(Math.floor(r() * p.length), 1)[0].id }); return o; } return ['weapon', r() < 0.5 ? 'armor' : r() < 0.5 ? 'helm' : 'boots', r() < 0.5 ? 'neck' : 'ring'].map((slot) => ({ kind, item: makeItem(lv + 2, r, { slot, min: 2, luck: 0.12, like: SECTS[this.sect].w }) })); }
   save() { const { sect, lv, xp, gold, gear, bag, skills, slots, perm, potions, recipes, kills, stones, gems, keep, pills, eaten, taint } = this; return { sect, lv, xp, gold, gear, bag, skills, slots, perm, potions, recipes, kills, stones, gems, keep, pills, eaten, taint }; }
   static load(d) { const h = new Hero(d.sect); Object.assign(h, d); for (const i of [...h.bag, ...Object.values(h.gear)]) { uid = Math.max(uid, i.id + 1); i.gems ??= []; i.sock ??= Math.max(0, i.q - 1); } for (const k in h.skills) if (h.slots.length < BAR && !h.slots.includes(k)) h.slots.push(k); /* 여섯 칸이던 때의 저장 */ h.hp = h.mp = undefined; h.calc(); h.hp = h.maxHp; h.mp = h.maxMp; return h; }
 }
