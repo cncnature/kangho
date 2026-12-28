@@ -1,0 +1,8 @@
+// 이미 구운 모델에서 머리의 금빛 뿔만 지운다: node tools/dehorn.mjs m_magyo s_magyo cheonma
+// 얼굴 자료 없이도 되도록, 이어진 조각 가운데 머리뼈에 매였고 머리 위로 솟은 금빛 조각의 삼각형을 점으로 접는다.
+import fs from 'node:fs'; import { unpack } from '../src/gfx/crowd.js'; const HEAD = 5;
+for (const n of process.argv.slice(2)) { const f = `public/m/${n}.bin`, buf = fs.readFileSync(f), u = new Uint8Array(buf).slice(), { head, a } = unpack(u.buffer), N = a.pos.length / 3, up = new Int32Array(N).map((_, i) => i), find = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  const at = new Map(); for (let i = 0; i < N; i++) { const k = [0, 1, 2].map((j) => Math.round(a.pos[i * 3 + j] * 2000)).join(), o = at.get(k); if (o === undefined) at.set(k, i); else up[find(i)] = find(o); } for (let i = 0; i < a.idx.length; i += 3) for (const j of [1, 2]) up[find(a.idx[i + j])] = find(a.idx[i]);
+  const P = new Map(); for (let i = 0; i < N; i++) { const r = find(i), p = P.get(r) ?? P.set(r, { n: 0, top: 0, lo: 9, gold: 0, head: 0 }).get(r), [R, G, B] = a.col.slice(i * 4, i * 4 + 3); p.n++; p.top = Math.max(p.top, a.pos[i * 3 + 1]); p.lo = Math.min(p.lo, a.pos[i * 3 + 1]); p.gold += R > 180 && G > 130 && B < 130; for (let j = 0; j < 4; j++) if (a.si[i * 4 + j] === HEAD) p.head += a.sw[i * 4 + j] / 255; }
+  const horn = new Set([...P].filter(([, p]) => p.gold / p.n > 0.8 && p.head / p.n > 0.8 && p.top - p.lo > 0.1 && p.top > 1.85).map(([r]) => r)); let c = 0; for (let i = 0; i < a.idx.length; i += 3) if (horn.has(find(a.idx[i]))) { a.idx[i + 1] = a.idx[i + 2] = a.idx[i]; c++; }
+  console.log(n, '뿔', horn.size, '삼각형', c); if (horn.size) { u.set(new Uint8Array(a.idx.buffer), 4 + new DataView(u.buffer).getUint32(0, true) + head.a.idx[0]); fs.writeFileSync(f, u); } }
