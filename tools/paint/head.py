@@ -119,7 +119,7 @@ def make(k,skin,show=False):
     def smp(im,xy): a=smp0(im,uv(xy)[0]); m=(fix*ss(-.001,.0065,xy[:,0]*dark))[:,None]; return a*(1-m)+smp0(im,uvm(xy)[0])*m
     print(k,'좌우 밝기',round(asy,2),end=' ')
     dist=uv(V[:,:2])[1]; c=smp(J,V[:,:2])
-    gx,gy=np.meshgrid(np.linspace(-.05,.05,60),np.linspace(1.80,1.826,20)); hr=smp(I,np.c_[gx.ravel(),gy.ravel()]); lm=hr.sum(1); hr=hr[(lm>=np.percentile(lm,35))&(lm<=np.percentile(lm,92))]; hair=hr.mean(0) if k!='m_haenam' else np.array([.13,.24,.37])
+    gx,gy=np.meshgrid(np.linspace(-.05,.05,60),np.linspace(1.80,1.826,20)); hr=smp(I,np.c_[gx.ravel(),gy.ravel()]); lm=hr.sum(1); hr=hr[(lm>=np.percentile(lm,35))&(lm<=np.percentile(lm,92))]; hair=hr.mean(0) if k!='m_haenam' or 'mhead' in OUT else np.array([.13,.24,.37])
     # 3) 그림과 살색을 섞는 비율
     fr=ss(.12,.42,N[:,2]); up=ss(1.725,1.755,V[:,1]); w=fr*ss(.002-.008*up,.024-.014*up,dist); w=np.where(V[:,1]>T[10,1]-.02,np.maximum(w,fr*ss(-.075,-.05,dist)*ss(1.728,1.745,V[:,1])),w); w[kind>0]=1
     tm=trimesh.Trimesh(V,A,process=False); rs=np.random.default_rng(1); D=rs.normal(size=(40,3)); D/=np.linalg.norm(D,axis=1,keepdims=True); occ=np.zeros(len(V)); cnt=np.zeros(len(V))
