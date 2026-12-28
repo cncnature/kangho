@@ -1,6 +1,6 @@
 // 자동 조작: 사람처럼 가까운 적에게 붙어 베고, 무공과 그릇을 되는 대로 쓰고, 할 일을 따라간다. 시험과 자동 사냥에 함께 쓴다.
 import { World, Game } from './world.js';
-import { NPCS, ELIXIRS } from './data.js'; import { best } from './pick.js'; import { forge, upRate } from './forge.js';
+import { NPCS, ELIXIRS, SKILLS } from './data.js'; import { best } from './pick.js'; import { forge, upRate } from './forge.js';
 const hyp = Math.hypot;
 export function botInput(w, o = {}) {
   const P = w.P, g = w.g, h = g.hero, A = o.set || g.auto, I = { mx: 0, mz: 0 }; const go = (x, z, stop = 0) => { const dx = x - P.x, dz = z - P.z, d = hyp(dx, dz); if (d > stop) { I.mx = dx / d; I.mz = dz / d; } return d; };
@@ -19,7 +19,7 @@ export function botInput(w, o = {}) {
 function climb(w, I, A) { const P = w.P, h = w.g.hero, t = w.goal(); let n = 0, b = null, bd = 60; for (const f of w.foes) if (f.st !== 'dead') { const d = hyp(f.x - P.x, f.z - P.z); if (d < 8) n++; if (d - (f.boss ? 3 : 0) < bd) { bd = d - (f.boss ? 3 : 0); b = f; } } if (h.hp < h.maxHp * A.potion) I.potion = true; const walk = (o) => { [I.mx, I.mz] = w.steer(P, o); };
   if (t && (bd > 3.4 || w.fl.st === 'done')) { const d = hyp(t.x - P.x, t.z - P.z); if (d > 1.2) walk(t); if (w.fl.st === 'done') { if (d < 2.2 && !w.drops.length) I.use = true; return I; } return fight(w, I, n > 3 ? n : 0, b, A); }
   if (b) { const d = hyp(b.x - P.x, b.z - P.z); if (d > h.reach * 0.7) walk(b); if (d < h.reach + 1.2) I.atk = true; } else if (P.x * P.x + P.z * P.z > 100 && !w.maze) walk({ x: 0, z: 0 }); return fight(w, I, n, b, A); }
-function fight(w, I, n, b, A) { const P = w.P, g = w.g, h = g.hero; if (n > 5 || (b && (b.boss || b.named) && hyp(b.x - P.x, b.z - P.z) < 9)) { const cur = (id) => (id && h.skills[id] && !A.off.includes(id) && !(P.cd[id] > 0)); for (let i = h.slots.length - 1; i >= 0; i--) if (cur(h.slots[i]) && h.mp > 52 - i * 2) { I.skill = i; break; } if (A.pour && g.bowl.full) I.pour = true; if (A.burst && P.gauge >= 100) I.burst = true; } return I; }
+function fight(w, I, n, b, A) { const P = w.P, g = w.g, h = g.hero; if (n > 5 || (b && (b.boss || b.named) && hyp(b.x - P.x, b.z - P.z) < 9)) { const cur = (id) => (id && h.skills[id] && !A.off.includes(id) && !(P.cd[id] > 0)); for (let i = h.slots.length - 1; i >= 0; i--) if (cur(h.slots[i]) && h.mp > Math.max(SKILLS[h.slots[i]].mp, 52 - i)) { I.skill = i; break; } if (A.pour && g.bowl.full) I.pour = true; if (A.burst && P.gauge >= 100) I.burst = true; } return I; }
 /** 마을에서 하는 살림: 강화와 약 */
 export function chores(g) { const h = g.hero; for (const s in h.gear) for (let i = 0; i < 20 && h.gear[s].up < 8 && upRate(h.gear[s]) >= 0.8; i++) if (!forge(h, h.gear[s], g.rng)) break; while (h.potions < 8 && h.gold > 400) { h.gold -= 12; h.potions++; } }
 export function playThrough(seed, { sect = 'gaebang', man = false, dt = 1 / 20, limit = 60 * 60 * 6, start = 0, stop = 999 } = {}) {

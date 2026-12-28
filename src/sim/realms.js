@@ -1,7 +1,7 @@
 // 2부 「열일곱 하늘」: 세계의 탑 원정, 다른 차원의 침공, 다른 문파를 고른 나, 이계 천마.
 // 고르지 않은 문파 하나하나가 다른 하늘이다. 그 하늘의 나는 이계 천마에게 붙들려 적으로 오고, 내가 그 문파도 실제로 키웠으면 그 캐릭터가 함께 싸우러 온다.
 // 저장하는 것은 모두 g.tower 안에 있다. tower.js 를 불러오지 않아야 서로 물리지 않는다.
-import { FOES, ZONES } from './data.js'; import { SECTS, SECT_IDS } from './sects.js'; import { heroName } from './who.js'; import { WORLDS, SKY } from './more/worlds.js'; import { warOf } from './guild.js';
+import { FOES, ZONES } from './data.js'; import { SECTS, SECT_IDS } from './sects.js'; import { heroName } from './who.js'; import { WORLDS, SKY } from './more/worlds.js'; import { warOf } from './guild.js'; import { press } from './god.js';
 const TAU = Math.PI * 2, hyp = Math.hypot;
 export { SKY };
 export const realmFresh = () => ({ wd: {}, sky: {}, laws: [], law: null, mate: null, raid: null });
@@ -130,8 +130,8 @@ export const Realm = {
   stepProwl() { const f = this.fl; if (f.came || f.got < f.need * 0.4) return; f.came = 1; const P = this.P, a = this.g.rng() * TAU, b = this.spawn(f.prowl, P.x + Math.sin(a) * 9, P.z + Math.cos(a) * 9, { aggro: true, hpk: 0.55 }); this.bound(b); b.prowl = 1; b.born = 1; b.cd = 2; this.boss = b; this.emit('boss', { type: b.type, id: b.id, say: null, tower: f.n, prowl: 1 }); this.scene('prowl'); this.voice('v_' + sectOf(b.type), b.type, sectOf(b.type)); },
   prowlDown(f) { this.boss = null; this.slow = 1; this.emit('bossdown', { type: f.type, x: f.x, z: f.z }); this.g.tower.ms += 6; this.toss(f, 'stone', { n: 3 }); this.free(f.type); this.fl.prowl = null; },
   // ── 하늘의 법. law 는 탑이 누르는 법, worn 은 내가 뒤집어 입은 법
-  give(f, src) { let m = 1; if (this.law === 'glass') m *= 2; if (this.law === 'mute' && src === 'p') m *= 2; if (this.law === 'halo' && this.halo) m *= hyp(this.P.x - this.halo.x, this.P.z - this.halo.z) < this.halo.r ? 1.8 : 0.8; return m; },
-  harm() { return this.law === 'glass' ? 2 : 1; },
+  give(f, src) { let m = this.yoke ? press(this.yoke)[0] : 1; if (this.law === 'glass') m *= 2; if (this.law === 'mute' && src === 'p') m *= 2; if (this.law === 'halo' && this.halo) m *= hyp(this.P.x - this.halo.x, this.P.z - this.halo.z) < this.halo.r ? 1.8 : 0.8; return m; },
+  harm() { return (this.law === 'glass' ? 2 : 1) * (this.yoke ? press(this.yoke)[1] : 1); },
   /** 적이 쓰러진 자리에 피는 꽃 */
   bloom(f) { const r = this.g.rng; if (this.law === 'moss' && r() < 0.4 && !f.boss) { this.foeArea(f, { x: f.x, z: f.z, r: 2.4, delay: 1.1, mul: 0.8 }); this.emit('fx', { fx: 'cloud', x: f.x, z: f.z, r: 2, e: 'venom', life: 0.8, delay: 1.1, foe: 1 }); } else if (this.worn === 'moss' && r() < 0.2) { this.area({ x: f.x, z: f.z, r: 3, mul: 1.1, kb: 5, up: 3, e: 'venom', delay: 0.3 }); this.emit('fx', { fx: 'burst', x: f.x, z: f.z, r: 2.6, e: 'venom', delay: 0.3 }); } },
   stepLaw(dt) {

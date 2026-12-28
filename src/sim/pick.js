@@ -2,7 +2,7 @@
 import { SKILLS, ELIXIRS } from './data.js'; import { itemScore } from './hero.js'; import { yieldOf } from './pills.js';
 export const WAIT = 30;
 /** 비급의 차례. 0 없는 무공, 1 없는 문파 무공, 2 문파 무공 올리기, 3 가진 무공 올리기 */
-export const bookRank = (h, id) => (h.skills[id] ? (SKILLS[id].sect === h.sect ? 2 : 3) : SKILLS[id].sect ? 1 : 0);
+export const bookRank = (h, id) => (h.skills[id] ? (SKILLS[id].sect === h.sect ? 2 : 3) : SKILLS[id].sect === h.sect ? 1 : 0);
 export const RANKN = ['없던 무공', '문파 전용 무공', '문파 무공 올리기', '가진 무공 올리기'];
 /** 약의 값어치: 공격과 체력을 무겁게, 깎이는 것은 손해로 */
 const V = { atk: 1.6, hp: 1, mp: 0.35, haste: 1.3, move: 0.7, crit: 1.4, def: 0.9, guard: 1.6 };

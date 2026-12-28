@@ -1,6 +1,6 @@
 // 내 길드: 용병과 영웅을 스무 명까지 모아 악당 길드, 다른 차원의 침공군과 싸운다. 강호의 특산품을 서울에 팔아 돈을 댄다.
 // 저장하는 것은 모두 g.tower.own 과 g.tower.won, g.tower.cargo 안에 있다. tower.js 를 불러오지 않는다.
-import { FOES, SKILLS } from './data.js'; import { SECTS } from './sects.js'; import { randGem, addGem } from './forge.js'; import { makeItem } from './hero.js';
+import { FOES, SKILLS } from './data.js'; import { SECTS } from './sects.js'; import { randGem, addGem } from './forge.js'; import { makeItem } from './hero.js'; import { floorLv } from './heaven.js';
 export const MAX = 20, LVMAX = 20, STARMAX = 5;
 /** 돈의 단위는 만 원 */
 export const money = (n) => (n >= 1e4 ? `${Math.floor(n / 1e4).toLocaleString()}억${n % 1e4 >= 1 ? ' ' + Math.floor(n % 1e4).toLocaleString() + '만' : ''} 원` : `${Math.floor(n).toLocaleString()}만 원`);
@@ -29,8 +29,8 @@ for (let i = 0; i < 30; i++) { const [b, h] = MERC.m[i % 6], role = ['blade', 's
 
 // ── 특산품: 강호에서 사거나 줍고, 서울에서 판다. 값은 날마다 다르고, 한꺼번에 많이 팔면 떨어진다
 export const TRADE = {
-  herb: ['산삼', 1200, 14, '삼백 년 묵었다. 서울의 병원들이 줄을 선다', 0], tea: ['운무차', 900, 11, '구름 위에서 딴 잎', 0], paper: ['비전 한지', 1600, 18, '물에 젖지 않는다', 0], silk: ['천잠사 비단', 3200, 36, '방검복보다 질기다', 1], wine: ['매화주', 2400, 28, '한 잔에 꽃이 핀다', 1], jade: ['한옥 노리개', 5200, 60, '여름에도 차다', 2],
-  sword: ['이름난 대장장이의 단검', 8000, 95, '수집가가 제일 좋아한다', 2], incense: ['심신을 재우는 향', 6400, 74, '불면의 도시에서 가장 비싸다', 3], porcelain: ['달빛 백자', 14000, 170, '박물관이 전화를 건다', 4], elixir: ['영단 부스러기', 22000, 270, '연구소가 그램으로 산다', 5] };
+  herb: ['산삼', 1200, 320, '삼백 년 묵었다. 서울의 병원들이 줄을 선다', 0], tea: ['운무차', 900, 240, '구름 위에서 딴 잎', 0], paper: ['비전 한지', 1600, 420, '물에 젖지 않는다', 0], silk: ['천잠사 비단', 3200, 900, '방검복보다 질기다', 1], wine: ['매화주', 2400, 680, '한 잔에 꽃이 핀다', 1], jade: ['한옥 노리개', 5200, 1700, '여름에도 차다', 2],
+  sword: ['이름난 대장장이의 단검', 8000, 2900, '수집가가 제일 좋아한다', 2], incense: ['심신을 재우는 향', 6400, 2200, '불면의 도시에서 가장 비싸다', 3], porcelain: ['달빛 백자', 14000, 6500, '박물관이 전화를 건다', 4], elixir: ['영단 부스러기', 22000, 12000, '연구소가 그램으로 산다', 5] };
 export const hold = (g) => 20 + 10 * (g.tower.rank || 0) + 5 * (g.tower.own?.lv || 0);
 export const loadOf = (g) => Object.values(g.tower.cargo).reduce((a, b) => a + b, 0);
 const seed = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h = Math.imul(h ^ (h >>> 13), 1540483477); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
@@ -42,7 +42,7 @@ export function quote(g, id, n, now) { const from = book(g, now).n[id] || 0, p =
 export function buyTrade(g, id, n) { const [, cost, , , need] = TRADE[id], room = hold(g) - loadOf(g), k = Math.min(n, room, Math.floor(g.hero.gold / cost)); if (g.hero.realm < need || k <= 0) return 0; g.hero.gold -= k * cost; g.tower.cargo[id] = (g.tower.cargo[id] || 0) + k; return k; }
 export function sellTrade(g, id, n, now) { const T = g.tower, k = Math.min(n, T.cargo[id] || 0); if (k <= 0) return 0; const p = quote(g, id, k, now); book(g, now).n[id] = (T.sold.n[id] || 0) + k; if (!(T.cargo[id] -= k)) delete T.cargo[id]; T.won += p; return p; }
 /** 강호의 장비는 서울에서 골동품이다 */
-export const relicPrice = (i) => Math.round((2 + i.lv * 0.9) * [1, 2, 4, 9, 22][i.q] * (1 + (i.up || 0) * 0.12));
+export const relicPrice = (i) => Math.round((40 + i.lv * 18) * [1, 2, 5, 14, 40][i.q] * (1 + (i.up || 0) * 0.12));
 export const junk = (g) => g.hero.bag.filter((i) => !i.lock);
 export function sellGear(g, id) { const h = g.hero, i = h.bag.findIndex((b) => b.id === id); if (i < 0 || h.bag[i].lock) return 0; const [it] = h.bag.splice(i, 1), p = relicPrice(it); for (const x of it.gems || []) addGem(h, x); g.tower.won += p; return p; }
 /** 강호에서 벤 적이 가끔 떨어뜨린다 */
@@ -50,8 +50,13 @@ export function forage(g, r) { if (r() > 0.012 || loadOf(g) >= hold(g)) return n
 /** 현세의 상점 */
 export const MART = {
   stone: ['강화석 5개', 60, (g) => { g.hero.stones += 5; }], potion: ['금창약 5개', 40, (g) => { g.hero.potions += 5; }], ms: ['마정석 5개', 150, (g) => { g.tower.ms += 5; }], gem: ['보석 원석', 120, (g) => addGem(g.hero, randGem(g.rng, g.hero.lv + 10))],
-  gear: ['경매장의 희귀 장비', 400, (g) => g.hero.stash(makeItem(g.hero.lv + 2, g.rng, { min: 3, luck: 0.15, like: g.weapon }), true)], tix: ['영웅 뽑기권 (강호)', 500, (g) => { g.free.hero = (g.free.hero || 0) + 1; }] };
-export function buyMart(g, k) { const o = MART[k], T = g.tower; if (!o || T.won < o[1] || (k === 'gear' && g.hero.bag.length >= 60)) return false; T.won -= o[1]; o[2](g); return true; }
+  gear: ['경매장의 희귀 장비', 400, (g) => g.hero.stash(makeItem(g.hero.lv + 2, g.rng, { min: 3, luck: 0.15, like: g.weapon }), true)], tix: ['영웅 뽑기권 (강호)', 500, (g) => { g.free.hero = (g.free.hero || 0) + 1; }],
+  /* 큰손의 진열장 */
+  stones: ['강화석 100개', 1000, (g) => { g.hero.stones += 100; }], mss: ['마정석 100개', 2500, (g) => { g.tower.ms += 100; }], art: ['소장가가 내놓은 무공 비급', 5000, (g) => { g.due.push({ kind: 'book', i: 0, offer: g.hero.offer('book', g.rng, g.hero.lv) }); }],
+  best: ['국보급 경매: 천하의 장비', 30000, (g) => g.hero.stash(makeItem(g.hero.lv + 4, g.rng, { min: 4, like: g.weapon }), true)], vital: ['재벌가의 보약 (공격력과 체력 1%, 영원히)', (g) => Math.round(1e4 * 1.15 ** (g.tower.vital || 0)), (g) => { g.tower.vital = (g.tower.vital || 0) + 1; g.hero.perm.atk += 0.01; g.hero.perm.hp += 0.01; g.fit(); }] };
+export const LUX = ['stones', 'mss', 'art', 'best', 'vital'], VITAL = 50, martCost = (g, k) => (typeof MART[k][1] === 'function' ? MART[k][1](g) : MART[k][1]);
+export const canMart = (g, k) => !!MART[k] && g.tower.won >= martCost(g, k) && !((k === 'gear' || k === 'best') && g.hero.bag.length >= 60) && !(k === 'vital' && (g.tower.vital || 0) >= VITAL);
+export function buyMart(g, k) { if (!canMart(g, k)) return false; g.tower.won -= martCost(g, k); MART[k][2](g); return true; }
 
 // ── 길드
 export const FOUND = 300;
@@ -68,7 +73,9 @@ export function join(g, id) { const o = g.tower.own, m = o?.men[id]; if (!o || !
 export function leave(g, id) { const o = g.tower.own; if (!o?.men[id] || ROSTER[id].folk) return false; delete o.men[id]; o.team = o.team.filter((k) => k !== id); g.fit(); return true; }
 /** 뽑기: 공고를 내면 지원자가 온다. 열 번 안에 A급, 마흔 번 안에 S급이 반드시 온다 */
 export const PULL = 120, RATE = [0.45, 0.32, 0.17, 0.05, 0.01];
-export function pull(g, r = g.rng) { const T = g.tower, o = T.own; if (!o || T.won < PULL) return null; let q = 0, x = r(); for (; q < 4 && (x -= RATE[q]) > 0; q++); o.pity++; o.pa = (o.pa || 0) + 1; if (o.pity >= 40) q = Math.max(q, 3); else if (o.pa >= 10) q = Math.max(q, 2); const l = POOL.filter((p) => p.q === q), p = l[Math.floor(r() * l.length)]; T.won -= PULL; if (q >= 3) o.pity = 0; if (q >= 2) o.pa = 0; let how = join(g, p.id); if (!how) { if ((o.wait ??= []).includes(p.id)) { T.won += 60; how = 'won'; } else { o.wait.push(p.id); how = 'wait'; } } return { id: p.id, how }; }
+/** 하루 스무 장까지는 정가, 그 뒤로는 한 장마다 2%씩 비싸진다 */
+export const pullCost = (g, now = '') => { const p = g.tower.own?.ads; return Math.round(PULL * 1.02 ** Math.max(0, (p?.d === now ? p.n : 0) - 19)); };
+export function pull(g, r = g.rng, now = '') { const T = g.tower, o = T.own, cost = pullCost(g, now); if (!o || T.won < cost) return null; if (o.ads?.d !== now) o.ads = { d: now, n: 0 }; o.ads.n++; let q = 0, x = r(); for (; q < 4 && (x -= RATE[q]) > 0; q++); o.pity++; o.pa = (o.pa || 0) + 1; if (o.pity >= 40) q = Math.max(q, 3); else if (o.pa >= 10) q = Math.max(q, 2); const l = POOL.filter((p) => p.q === q), p = l[Math.floor(r() * l.length)]; T.won -= cost; if (q >= 3) o.pity = 0; if (q >= 2) o.pa = 0; let how = join(g, p.id); if (!how) { if ((o.wait ??= []).includes(p.id)) { T.won += 60; how = 'won'; } else { o.wait.push(p.id); how = 'wait'; } } return { id: p.id, how }; }
 /** 오늘 길드 문을 두드린 사람 셋. 조건이 맞으면 바로 들어온다 */
 export const PRICE = [90, 240, 700, 2400, 8000];
 export function visitors(g, now) { const o = g.tower.own; if (!o) return []; if (o.day?.d !== now) { const top = Math.min(4, 1 + Math.floor(o.lv / 2)); o.day = { d: now, got: [], l: [0, 1, 2].map((i) => { const q = Math.min(top, Math.floor(seed(now + g.sect + i + 'q') ** 1.4 * (top + 1))), l = POOL.filter((p) => p.q === q); return l[Math.floor(seed(now + g.sect + i) * l.length)].id; }) }; } return [...new Set(o.day.l)]; }
@@ -96,7 +103,7 @@ export const INVADERS = [
   .map(([id, n, d, gate, set, [bn, m, e, s], need]) => { const mech = m.startsWith('mech'), hum = /^(m_|self|agent)/.test(m); FOES['iv_' + id] = { n: bn, t: `${n}의 수장`, m, e, boss: 1, chief: 1, hp: 1, atk: 2.6, sp: 5.6, r: mech ? 2.8 : hum ? 3 : m === 'trex' ? 3.2 : 1.7, clip: m === 'agent' ? 'chop' : hum ? 'sliceD' : 'attack', s, moves: ['leap', 'beam', 'fan', 'orbs', 'graves'], tint: [1.2, 0.7, 1.1], ...(m === 'cthulhu' ? { float: 0.6 } : {}) }; return { id, n, d, gate, need, boss: 'iv_' + id, foes: Array.isArray(set) ? set : [0, 1, 2].map((i) => `hv_${set}${i}`) }; });
 export const CLOCK = 180, WEIGH = 25; // 수장과 싸울 수 있는 시간, 수장이 나를 재는 시간(초)
 const WIN = 104, TEAM = 15, BOOST = 6; // 딱 맞는 길드로 이기는 데 걸리는 시간, 전력 1의 몫, 약점을 아는 길드원의 피해 배율
-const top = (T) => Math.max(T.top, T.best || 0), lvOf = (g) => Math.max(3, Math.round(3 + Math.min(100, top(g.tower)) * 0.9 + 0.7 * Math.max(0, top(g.tower) - 100)));
+const top = (T) => Math.max(T.top, T.best || 0), lvOf = (g) => Math.max(3, floorLv(top(g.tower)));
 /** 전쟁 한 판의 밑그림. w: 'v'악당 길드 'i'침공 */
 export function warOf(g, w, i, s = 0) { const d = (w === 'v' ? VILLAINS : INVADERS)[i], T = g.tower, o = T.own; if (!d || !o || top(T) < d.gate) return null; if (w === 'i' && i > o.inv) return null; const st = w === 'v' ? [['slay', 70, '기습을 되받아친다'], ['hold', 40, '길드 건물을 지킨다'], ['gate', 1, '우두머리']] : [['guard', 40, '하늘못을 지킨다'], ['slay', 110, '선봉을 무너뜨린다'], ['lord', 1, '수장과의 결전']], [kind, need, ttl] = st[s]; return { t: 'guild', w, i, s, kind, need, ttl, last: s === 2, lv: lvOf(g), band: 9, zone: w === 'i' ? 'siege' : ['tw1', 'tw4', 'tw7', 'tw3', 'tw8', 'tw9'][i], foes: d.foes, all: [...d.foes, d.boss], name: d.n, boss: s === 2 ? d.boss : null, first: w === 'v' ? !o.vil[d.id] : i === o.inv, ...(s === 2 && w === 'i' ? { limit: CLOCK } : {}) }; }
 /** 전쟁에는 길드 모두가, 탑에는 뽑아 둔 셋이 함께 간다. 자리 번호는 여섯부터 */
