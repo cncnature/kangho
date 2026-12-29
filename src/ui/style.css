@@ -239,3 +239,4 @@ body.modern .sk, body.modern #crew button { background: #0c1830; border-color: #
 @media (orientation: portrait) { #tt .flm { right: 16px; top: calc(16px + env(safe-area-inset-top)); transform: none; height: min(20vh, 190px); } #tt .flm:hover, #tt .flm:focus-visible { transform: scale(1.03); } .flm i { width: 44px; height: 44px; margin: -22px; } .flm i::after { left: 15px; top: 10px; border-width: 10px 0 10px 17px; } .flm b { display: none; } }
 @media (orientation: landscape) { #tt .my { max-width: min(800px, calc(91vw - 34vh - 24px)); } }
 @media (max-height: 520px) and (orientation: landscape) { .flm i { width: 48px; height: 48px; margin: -24px; } .flm i::after { left: 17px; top: 12px; border-width: 10px 0 10px 17px; } .flm b { display: none; } }
+@media (max-height: 520px) { #film .on.big { top: calc(12px + env(safe-area-inset-top)); bottom: auto; min-height: 46px; } }
