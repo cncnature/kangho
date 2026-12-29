@@ -3,7 +3,7 @@ import { Account } from './account.js'; import './style.css';
 import { ALLIES, LAWS, SKY } from '../sim/realms.js'; import { ELEM, ELEMS, REALMS, SKILLS, ELIXIRS, FOES, ZONES, FIELD, NPCS, npcsOf, FATES, MAXLV, SLOTS, skCd } from '../sim/data.js';
 import { SECTS, SECT_IDS } from '../sim/sects.js'; import { HEROES } from '../sim/roster.js'; import { cook, NEED } from '../sim/bowl.js';
 import { itemName, itemScore, xpFor, BAR } from '../sim/hero.js'; import { heroOf, faceIn } from '../gfx/view.js'; import { heroName, heroTitle, fromSlot } from '../sim/who.js';
-import { Panels, won, effText } from './panels.js'; import { CUPS } from '../sim/cup.js'; import { Realm } from './realm.js'; import { System } from './system.js'; import { Gear } from './gear.js'; import { capNote } from '../sim/god.js'; import { FOLK, DAWN, KINDS, MAZE, RANKS, examFor } from '../sim/tower.js'; import { MUTS, OATHS, GOODS, sealed } from '../sim/cross.js'; import { icon, EC, itemIcon, pillIcon, hex } from './icons.js';
+import { Panels, won, effText } from './panels.js'; import { CUPS } from '../sim/cup.js'; import { Realm } from './realm.js'; import { System } from './system.js'; import { Gear } from './gear.js'; import { Beasts } from './beasts.js'; import { capNote } from '../sim/god.js'; import { FOLK, DAWN, KINDS, MAZE, RANKS, examFor } from '../sim/tower.js'; import { MUTS, OATHS, GOODS, sealed } from '../sim/cross.js'; import { icon, EC, itemIcon, pillIcon, hex } from './icons.js';
 import { GuildUI } from './guild.js'; import { VILLAINS, INVADERS, CLOCK } from '../sim/guild.js';
 import { canFill } from '../topup.js'; import { PEAK, upNext } from '../sim/heaven.js';
 export { effText };
@@ -87,4 +87,4 @@ export class UI {
   labels(list) { const seen = new Set(); for (const l of list) { let t = this.tags.get(l.id); if (!t) { t = document.createElement('div'); this.e.tags.append(t); this.tags.set(l.id, t); } seen.add(l.id); const html = `${l.n}<small>${l.s || ''}</small>`; if (t._h !== html) t.innerHTML = t._h = html; t.className = 'tag sh' + (l.q ? ' q' : ''); t.style.transform = `translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px) translate(-50%,-100%)`; } for (const [k, t] of this.tags) if (!seen.has(k)) { t.remove(); this.tags.delete(k); } }
 }
 
-Object.assign(UI.prototype, Panels, Realm, System, Account, GuildUI, Gear);
+Object.assign(UI.prototype, Panels, Realm, System, Account, GuildUI, Gear, Beasts);
