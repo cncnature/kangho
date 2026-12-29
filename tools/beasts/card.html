@@ -1,0 +1,15 @@
+<!-- 괴이록 그림: ?m=slime&c=6a4a8a 한 장씩 400x480. tools/beasts/cards.cjs 가 부른다 -->
+<body style="margin:0"><div id="bg" style="position:fixed;inset:0"></div><script type="module">
+import * as THREE from 'three'; import { unpack, Anim, Pose, Crowd, geometry } from '/src/gfx/crowd.js';
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setPixelRatio(2); r.setSize(400, 480); r.domElement.style.position = 'fixed'; document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+window.card = async (m, c, yaw = .55, clip = 'idle', at = .4) => {
+  document.getElementById('bg').style.background = `radial-gradient(ellipse 62% 9% at 50% 88%, #000a, #0000), radial-gradient(circle at 50% 44%, ${c}, #0c0f1a 78%)`;
+  const b = unpack(await (await fetch('/m/' + m + '.bin')).arrayBuffer()), rig = b.head.rig ? new Anim(unpack(await (await fetch('/m/' + b.head.rig + '.bin')).arrayBuffer())) : new Anim(b), p = new Pose(rig).play(clip); p.t = at * p.clip.d;
+  const s = new THREE.Scene(); s.add(new THREE.HemisphereLight(0xe8f0ff, 0x6a5a70, 1.1)); for (const [col, k, ...v] of [[0xfff0d8, 2.6, 3, 5, 7], [new THREE.Color(c).getHex(), 5, -6, 4, -6], [0xffffff, 1.2, 6, 3, -5]]) { const d = new THREE.DirectionalLight(col, k); d.position.set(...v); s.add(d); }
+  const w = new Crowd(geometry(b.a), rig, 1); w.begin(); w.add(0, 0, 0, yaw, p); w.end(); s.add(w.mesh); const cam = new THREE.PerspectiveCamera(24, 400 / 480, .1, 100), fit = (d, y, x = 0) => { cam.position.set(x, y + d * .12, d); cam.lookAt(x, y, 0); r.render(s, cam); };
+  // 그려진 넓이를 재서 화면에 꼭 맞춘다
+  let d = 22, y = (b.head.h || 2) / 2, x = 0; const cv = document.createElement('canvas'); cv.width = 100; cv.height = 120; const g = cv.getContext('2d', { willReadFrequently: true });
+  for (let k = 0; k < 4; k++) { fit(d, y, x); g.clearRect(0, 0, 100, 120); g.drawImage(r.domElement, 0, 0, 100, 120); const a = g.getImageData(0, 0, 100, 120).data; let x0 = 100, x1 = 0, y0 = 120, y1 = 0; for (let j = 0; j < 120; j++) for (let i = 0; i < 100; i++) if (a[(j * 100 + i) * 4 + 3] > 40) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); } const u = 2 * d * Math.tan(12 * Math.PI / 180) / 120; y += (60 - (y0 + y1) / 2) * u; x += ((x0 + x1) / 2 - 50) * u; d *= Math.max((x1 - x0) / 92, (y1 - y0) / 104); }
+  fit(d, y, x); w.dispose?.(); };
+window.__ready = 1;
+</script>
