@@ -14,7 +14,7 @@ let go = 0, fateT = 0, left = 0; // 자동 진행이 기다린 시간
 let gen = 0; // 캐릭터를 바꾼 횟수. 앞 캐릭터가 미뤄 둔 일이 새 캐릭터에 닿지 않게 한다
 let gift = 0; // 두목이 남긴 비급을 보여 주기까지 남은 시간
 let level = opt.q >= 0 ? opt.q : touch ? 2 : 0, g, w, v, auto = false, playing = false, busy = false, bossT = 0, saveT = 0, labT = 0, slowN = 0, once = {}; const held = new Set(), stick = { x: 0, z: 0, id: null }, look = { id: null, x: 0, y: 0 }; const ms = new Mouse(), cur = { x: 0, y: 0, down: false, shift: false }; let tAtk = false;
-const ui = new UI(document.getElementById('ui'), { act, save, snd: (k) => snd.play(k), report: () => snd.report, crew: () => muster(), go: (z) => travel(z), cup: (i) => joinCup(i), climb: (n) => climb(n), trial: (o) => trial(o), world: () => w, gear: () => { const t = g.hero.gear.weapon?.type; if (t) v.weapon(t); } });
+const ui = new UI(document.getElementById('ui'), { act, save, snd: (k) => snd.play(k), hush: (on) => snd.pause(on), report: () => snd.report, crew: () => muster(), go: (z) => travel(z), cup: (i) => joinCup(i), climb: (n) => climb(n), trial: (o) => trial(o), world: () => w, gear: () => { const t = g.hero.gear.weapon?.type; if (t) v.weapon(t); } });
 /** 영웅과 신수가 바뀌면 모델을 받아 세운다 */
 async function muster() { w.muster(); const l = w.friends; for (const f of l) { try { await v.ally(f.id); } catch (e) { console.warn('동료 모델을 받지 못함', e); } } }
 function save(out) { if (g && playing && w?.g === g) { slots.put(g.slot, g.save()); beat(out); } return store.ok; }
